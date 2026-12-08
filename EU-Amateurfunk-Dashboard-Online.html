@@ -1,0 +1,4234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lage-Dashboard — EU-Amateurfunk-Dashboard</title>
+    <style>
+/* ============================================================================
+   NOTFUNK LAGE-DASHBOARD — laxnortheast-eu-design-01 (Updated: 2026-12-01)
+   100% Single-File Standalone HTML · Online & Offline Ready · Zero External CDNs
+   ============================================================================ */
+:root {
+    /* Official European Union (EU) Primary Brand Palette */
+    --eu-blue:        #003399;
+    --eu-blue-dark:   #002266;
+    --eu-blue-mid:    #004494;
+    --eu-blue-light:  #E8EEF7;
+    --eu-gold:        #FFCC00;
+    --eu-gold-hover:  #E6B800;
+    --eu-gold-dark:   #997300;
+    --eu-gold-light:  #FFF8D6;
+
+    /* Surfaces & Borders */
+    --surface:        #F4F6FA;
+    --white:          #FFFFFF;
+    --border:         #C2CEE0;
+    --border-dark:    #7F93B3;
+
+    /* Semantic Status Colors (Colorblind-Safe, WCAG AA/AAA) */
+    --info:           #005A8C;
+    --info-bg:        #E3F2FA;
+    --ok:             #166534;
+    --ok-bg:          #DCFCE7;
+    --warn:           #854D0E;
+    --warn-bg:        #FEF3C7;
+    --danger:         #991B1B;
+    --danger-bg:      #FEE2E2;
+    --unknown:        #475569;
+    --unknown-bg:     #E2E8F0;
+
+    /* Typography & Layout */
+    --font-sans:      'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    --text-primary:   #10203D;
+    --text-secondary: #3B4E6B;
+    --text-muted:     #5F718D;
+    --radius:         8px;
+    --radius-sm:      4px;
+    --shadow-sm:      0 1px 4px rgba(0, 51, 153, 0.08);
+    --shadow-md:      0 4px 14px rgba(0, 34, 102, 0.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: var(--font-sans);
+    background: var(--surface);
+    color: var(--text-primary);
+    line-height: 1.5;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 12px 16px 28px;
+}
+
+/* ── EU Header & Toolbar ── */
+header.eu-header {
+    background: var(--eu-blue);
+    color: var(--white);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 16px 22px 14px;
+    border-bottom: 4px solid var(--eu-gold);
+    box-shadow: var(--shadow-sm);
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.header-title-block {
+    flex: 1 1 520px;
+    min-width: 0;
+}
+
+.header-badge {
+    display: inline-block;
+    background: var(--eu-gold);
+    color: var(--eu-blue-dark);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 11px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+}
+
+header.eu-header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 4px;
+}
+
+header.eu-header .subtitle {
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: #DCE6F7;
+    max-width: 840px;
+    margin: 0;
+}
+
+.net-status-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.net-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: var(--white);
+}
+.net-pill.online  { background: #166534; border-color: #86EFAC; }
+.net-pill.offline { background: #854D0E; border-color: var(--eu-gold); }
+.net-pill.watching { background: var(--eu-gold); color: var(--eu-blue-dark); border-color: var(--eu-gold); }
+
+.top-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.22);
+}
+
+.nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--white);
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.34);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.25); border-color: var(--eu-gold); }
+.nav-btn:focus-visible { outline: 3px solid var(--eu-gold); outline-offset: 2px; }
+.nav-btn.nav-gold {
+    background: var(--eu-gold);
+    color: var(--eu-blue-dark);
+    border-color: var(--eu-gold);
+    font-weight: 700;
+}
+.nav-btn.nav-gold:hover { background: var(--eu-gold-hover); }
+.nav-btn.nav-active {
+    background: var(--eu-gold);
+    color: var(--eu-blue-dark);
+    border-color: var(--eu-gold);
+}
+
+select.nav-btn {
+    padding-right: 26px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23ffffff' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: calc(100% - 8px) center;
+}
+select.nav-btn option { background: var(--eu-blue-dark); color: var(--white); }
+
+.toolbar-spacer { flex: 1; min-width: 8px; }
+
+/* ── 7-Tab Navigation Bar ── */
+.tab-bar {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    background: var(--eu-blue-light);
+    border: 1px solid var(--border);
+    border-top: none;
+    padding: 8px 12px 0;
+}
+
+.tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+}
+.tab-btn:hover { background: rgba(255,255,255,0.65); color: var(--eu-blue); }
+.tab-btn.active {
+    background: var(--white);
+    color: var(--eu-blue);
+    border-color: var(--border);
+    box-shadow: inset 0 3px 0 var(--eu-gold);
+    font-weight: 700;
+}
+
+.tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(0, 51, 153, 0.1);
+    color: var(--eu-blue);
+}
+.tab-btn.active .tab-count { background: var(--eu-blue); color: var(--white); }
+
+.tab-unread {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    background: var(--eu-gold);
+    color: var(--eu-blue-dark);
+}
+
+/* ── Main Panel & KPI Strip ── */
+.main-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 16px 18px 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--eu-blue);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+}
+.kpi-card.kpi-warn   { border-left-color: #D97706; background: var(--warn-bg); }
+.kpi-card.kpi-danger { border-left-color: #DC2626; background: var(--danger-bg); }
+.kpi-card.kpi-ok     { border-left-color: var(--ok); background: var(--ok-bg); }
+.kpi-card.kpi-gold   { border-left-color: var(--eu-gold-dark); background: var(--eu-gold-light); }
+.kpi-card.kpi-clickable { cursor: pointer; transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s; }
+.kpi-card.kpi-clickable:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.kpi-card.kpi-active-filter { outline: 2px solid var(--eu-blue); outline-offset: 1px; }
+
+/* ── KRITIS Hotspot Filter Bar (Lagemeldung Tab) ── */
+.kritis-filter-bar {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--eu-gold-dark);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+}
+.kritis-filter-bar.open { display: flex; }
+.kritis-bar-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+.kritis-bar-left, .kritis-bar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+.kritis-bar-title {
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--eu-blue);
+    white-space: nowrap;
+}
+.kritis-preset-btn {
+    padding: 4px 9px;
+    border-radius: 14px;
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, color 0.14s;
+    white-space: nowrap;
+}
+.kritis-preset-btn:hover { background: var(--eu-blue-light); border-color: var(--eu-blue); color: var(--eu-blue); }
+.kritis-preset-btn.active { background: var(--eu-blue); border-color: var(--eu-blue); color: var(--white); }
+.kritis-ctrl-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+.kritis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 8px;
+}
+.kritis-domain-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.kritis-domain-box.has-filter {
+    border-color: var(--eu-blue);
+    box-shadow: 0 0 0 1px rgba(0, 51, 153, 0.14);
+}
+.kritis-domain-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+.kritis-domain-clear {
+    border: none;
+    background: transparent;
+    color: var(--eu-blue-mid);
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 2px;
+}
+.kritis-domain-clear:hover { text-decoration: underline; }
+.kritis-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.kritis-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    transition: background 0.14s, color 0.14s, border-color 0.14s, opacity 0.14s;
+    white-space: nowrap;
+}
+.kritis-chip .k-cnt {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+    font-size: 0.68rem;
+}
+.kritis-chip.st-out      { border-color: #FCA5A5; background: #FEF2F2; color: var(--danger); }
+.kritis-chip.st-degraded { border-color: #FCD34D; background: #FFFBEB; color: var(--warn); }
+.kritis-chip.st-ok       { border-color: #86EFAC; background: #F0FDF4; color: var(--ok); }
+.kritis-chip.st-unknown  { border-color: #CBD5E1; background: #F8FAFC; color: var(--unknown); }
+.kritis-chip.st-out:hover      { border-color: #DC2626; }
+.kritis-chip.st-degraded:hover { border-color: #D97706; }
+.kritis-chip.st-ok:hover       { border-color: #166534; }
+.kritis-chip.st-unknown:hover  { border-color: #475569; }
+.kritis-chip.active.st-out      { background: #DC2626; border-color: #991B1B; color: #FFFFFF; }
+.kritis-chip.active.st-degraded { background: #D97706; border-color: #92400E; color: #FFFFFF; }
+.kritis-chip.active.st-ok       { background: #166534; border-color: #14532D; color: #FFFFFF; }
+.kritis-chip.active.st-unknown  { background: #475569; border-color: #334155; color: #FFFFFF; }
+.kritis-chip.zero:not(.active) { opacity: 0.55; }
+
+.kpi-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+}
+.kpi-val {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── Date-Time Filter Bar & Local/UTC Timezone Switch ── */
+.time-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--eu-blue);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    margin-bottom: 12px;
+}
+.time-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.filter-select {
+    padding: 4px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    max-width: 240px;
+    cursor: pointer;
+}
+.filter-select:focus { outline: none; border-color: var(--eu-blue-mid); box-shadow: 0 0 0 2px rgba(0, 68, 148, 0.16); }
+.filter-select.filter-active { border-color: var(--eu-blue); background: var(--eu-blue-light); color: var(--eu-blue-dark); }
+.time-filter-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--eu-blue);
+    white-space: nowrap;
+}
+.seg-group {
+    display: inline-flex;
+    background: var(--white);
+    border: 1.5px solid var(--border-dark);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+.seg-btn {
+    padding: 5px 11px;
+    border: none;
+    border-right: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+}
+.seg-btn:last-child { border-right: none; }
+.seg-btn:hover { background: var(--eu-blue-light); color: var(--eu-blue); }
+.seg-btn.active { background: var(--eu-blue); color: var(--white); }
+.seg-btn.tz-active { background: var(--eu-gold); color: var(--eu-blue-dark); }
+.range-picker-row {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-top: 8px;
+    margin-top: 2px;
+    border-top: 1px dashed var(--border);
+}
+.range-picker-row.open { display: flex; }
+.range-picker-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+.range-picker-row input[type="datetime-local"] {
+    padding: 4px 8px;
+    border: 1.5px solid var(--border-dark);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    background: var(--white);
+}
+.range-picker-row input[type="datetime-local"]:focus {
+    outline: none;
+    border-color: var(--eu-blue);
+    box-shadow: 0 0 0 2px rgba(0, 51, 153, 0.16);
+}
+.tz-hint-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: var(--eu-blue-light);
+    color: var(--eu-blue-dark);
+    border: 1px solid var(--border);
+}
+.time-qc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: var(--radius-sm);
+    font-size: 0.76rem;
+    font-weight: 700;
+    margin-top: 6px;
+}
+.time-qc-badge.ok   { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+.time-qc-badge.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+
+/* ── Toast / Status Banner ── */
+.toast-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 14px;
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+.toast-bar.visible { display: flex; }
+.toast-bar.info   { background: var(--info-bg);   color: var(--info);   border-color: var(--info); }
+.toast-bar.ok     { background: var(--ok-bg);     color: var(--ok);     border-color: var(--ok); }
+.toast-bar.warn   { background: var(--warn-bg);   color: var(--warn);   border-color: var(--warn); }
+.toast-bar.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+/* ── Built-In Online/Offline Slippy Map ── */
+.map-shell {
+    position: relative;
+    height: 56vh;
+    min-height: 410px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #DCE8F5;
+    user-select: none;
+    touch-action: none;
+    margin-bottom: 18px;
+}
+
+#map-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+#maplibre-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    display: none;
+}
+#maplibre-container.active { display: block; }
+.maplibregl-ctrl-attrib { font-size: 10.5px !important; }
+.maplibregl-ctrl-bottom-left { left: 10px !important; bottom: 8px !important; }
+.maplibregl-ctrl-bottom-right { right: 8px !important; bottom: 6px !important; }
+.maplibregl-marker { cursor: pointer; }
+.maplibregl-popup { z-index: 46 !important; max-width: 360px !important; }
+.maplibregl-popup-content {
+    border: 2px solid var(--eu-blue) !important;
+    border-radius: var(--radius) !important;
+    padding: 12px 14px !important;
+    font-family: var(--font-sans) !important;
+    font-size: 12.5px !important;
+    max-height: 360px;
+    overflow-y: auto;
+    box-shadow: var(--shadow-md) !important;
+}
+.maplibregl-popup-close-button {
+    font-size: 18px !important;
+    padding: 2px 7px !important;
+    color: var(--eu-blue) !important;
+}
+
+#map-tiles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+}
+#map-tiles img.tile-img {
+    position: absolute;
+    width: 256px;
+    height: 256px;
+    image-rendering: auto;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.14s ease-out;
+}
+#map-tiles img.tile-img.loaded { opacity: 1; }
+
+#map-markers {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.pin-wrap {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 5;
+}
+.pin-wrap:hover { z-index: 25; }
+.pin-wrap.selected { z-index: 30; }
+
+.pin {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    transition: transform 0.12s;
+}
+.pin-wrap:hover .pin { transform: scale(1.16); }
+.pin.sel {
+    outline: 3px solid var(--eu-gold);
+    outline-offset: 2px;
+    transform: scale(1.18);
+}
+.pin.unread-ring::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--eu-gold);
+    border: 1.5px solid var(--eu-blue-dark);
+}
+
+/* Map Hover Tooltip */
+#map-tooltip {
+    position: absolute;
+    z-index: 40;
+    pointer-events: none;
+    display: none;
+    background: rgba(16, 32, 61, 0.94);
+    color: var(--white);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    line-height: 1.35;
+    max-width: 260px;
+    box-shadow: var(--shadow-md);
+    border-left: 3px solid var(--eu-gold);
+}
+
+/* Map Popup */
+#map-popup {
+    position: absolute;
+    z-index: 45;
+    display: none;
+    background: var(--white);
+    color: var(--text-primary);
+    border: 2px solid var(--eu-blue);
+    border-radius: var(--radius);
+    width: 340px;
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+    box-shadow: var(--shadow-md);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    pointer-events: auto;
+}
+.popup-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    border: none;
+    background: var(--eu-blue-light);
+    color: var(--eu-blue);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.popup-close:hover { background: var(--eu-blue); color: var(--white); }
+.pop-rep + .pop-rep { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 10px; }
+.pop-rep h3 { font-size: 14px; color: var(--eu-blue); margin-bottom: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pop-meta { font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px; }
+.pop-dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; margin-bottom: 8px; }
+.pop-dl dt { font-weight: 700; color: var(--text-secondary); }
+.pop-dl dd { margin: 0; word-break: break-word; }
+
+/* Floating Map Control Panel (Left) */
+.map-panel {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 35;
+    width: 245px;
+    max-height: calc(100% - 54px);
+    overflow-y: auto;
+    background: rgba(255,255,255,0.96);
+    border: 1px solid var(--border-dark);
+    border-top: 3px solid var(--eu-blue);
+    border-radius: var(--radius);
+    padding: 10px;
+    box-shadow: var(--shadow-md);
+    font-size: 12.5px;
+}
+
+.map-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    color: var(--eu-blue);
+    margin-bottom: 7px;
+}
+.count-pill {
+    background: var(--eu-blue);
+    color: var(--white);
+    border-radius: 12px;
+    padding: 1px 8px;
+    font-size: 11.5px;
+}
+
+.search-box { position: relative; margin-bottom: 7px; }
+.search-box input {
+    width: 100%;
+    padding: 6px 26px 6px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    background: var(--white);
+}
+.search-box input:focus { outline: none; border-color: var(--eu-blue-mid); }
+.search-clear {
+    position: absolute;
+    right: 4px;
+    top: 3px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+}
+
+.triage-filter {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 7px;
+}
+.triage-chip {
+    flex: 1;
+    padding: 3px 5px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: center;
+}
+.triage-chip.active {
+    background: var(--eu-blue);
+    color: var(--white);
+    border-color: var(--eu-blue);
+}
+
+.legend-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 5px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+.legend-row:hover { background: var(--eu-blue-light); }
+.legend-row.off { opacity: 0.38; }
+.legend-sw {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.35);
+    flex-shrink: 0;
+}
+.legend-lbl { flex: 1; font-size: 12px; }
+.legend-n {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Floating Map Right Controls (Zoom + Layer Switcher) */
+.map-right-ctrl {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+}
+
+.zoom-group {
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+.zoom-group button {
+    width: 32px;
+    height: 30px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--white);
+    color: var(--eu-blue);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.zoom-group button:last-child { border-bottom: none; font-size: 13px; }
+.zoom-group button:hover { background: var(--eu-blue-light); }
+
+.layer-select {
+    padding: 5px 8px;
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-sm);
+    background: rgba(255,255,255,0.96);
+    color: var(--eu-blue-dark);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+}
+
+/* Scale Bar & Attribution */
+.map-scale {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 35;
+    background: rgba(255,255,255,0.9);
+    border: 1.5px solid var(--eu-blue-dark);
+    border-top: none;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--eu-blue-dark);
+}
+.map-attrib {
+    position: absolute;
+    right: 8px;
+    bottom: 6px;
+    z-index: 35;
+    background: rgba(255,255,255,0.88);
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    font-size: 10.5px;
+    color: var(--text-secondary);
+}
+
+/* ── Buttons & Badges ── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+}
+.btn-primary   { background: var(--eu-blue); color: var(--white); }
+.btn-primary:hover { background: var(--eu-blue-dark); }
+.btn-secondary { background: var(--white); color: var(--eu-blue); border-color: var(--eu-blue); }
+.btn-secondary:hover { background: var(--eu-blue-light); }
+.btn-gold      { background: var(--eu-gold); color: var(--eu-blue-dark); border-color: var(--eu-gold-dark); font-weight: 700; }
+.btn-gold:hover { background: var(--eu-gold-hover); }
+.btn-danger    { background: var(--danger); color: var(--white); }
+.btn-danger:hover { background: #7F1D1D; }
+.btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+.btn-xs { padding: 3px 8px;  font-size: 0.72rem; }
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--white);
+    white-space: nowrap;
+}
+.infra-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.chip {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+}
+.chip.ok       { color: var(--ok); background: var(--ok-bg); }
+.chip.degraded { color: var(--warn); background: var(--warn-bg); }
+.chip.out      { color: var(--danger); background: var(--danger-bg); font-weight: 800; }
+.chip.unknown  { color: var(--unknown); background: var(--unknown-bg); }
+.chip.neutral  { color: var(--eu-blue); background: var(--eu-blue-light); border-color: var(--border-dark); }
+
+.triage-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+.triage-dot.unread   { background: var(--eu-gold); border: 1.5px solid var(--eu-blue-dark); }
+.triage-dot.reviewed { background: var(--info); }
+.triage-dot.actioned { background: var(--ok); }
+
+/* ── Synchronized Data Table ── */
+.table-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.table-header-row h2 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--eu-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.table-header-row h2::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 15px;
+    background: var(--eu-gold);
+    border-radius: 2px;
+}
+.table-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+table.data-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 920px;
+    font-size: 13px;
+}
+table.data-table th, table.data-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+}
+table.data-table th {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--eu-blue-dark);
+    background: var(--eu-blue-light);
+    position: sticky;
+    top: 0;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+}
+table.data-table th:hover { background: #DCE6F7; }
+table.data-table tbody tr { cursor: pointer; transition: background 0.12s; }
+table.data-table tbody tr:hover { background: #F5F8FD; }
+table.data-table tbody tr.hl { background: var(--eu-gold-light); }
+table.data-table tbody tr.hl.primary {
+    background: #FFF0A8;
+    box-shadow: inset 4px 0 0 var(--eu-blue);
+}
+table.data-table tbody tr.unread-row td.cs { color: var(--eu-blue); }
+
+td.time { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 12px; }
+td.cs   { font-weight: 700; white-space: nowrap; }
+td.txt  { min-width: 190px; max-width: 340px; }
+.sub    { color: var(--text-muted); font-size: 11.5px; }
+.coord-warn { color: var(--warn); font-size: 11px; font-weight: 600; }
+
+.empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text-muted);
+}
+.empty-state p { margin: 8px 0 14px; font-size: 0.92rem; }
+
+/* ── Modals & Message Reader Drawer ── */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 22, 66, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal-box {
+    background: var(--white);
+    border-radius: var(--radius);
+    border-top: 4px solid var(--eu-gold);
+    width: 640px;
+    max-width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-md);
+}
+.modal-head {
+    background: var(--eu-blue);
+    color: var(--white);
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.modal-head h3 { font-size: 1rem; }
+.modal-close {
+    border: none;
+    background: rgba(255,255,255,0.2);
+    color: var(--white);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+}
+.modal-close:hover { background: var(--eu-gold); color: var(--eu-blue-dark); }
+.modal-body { padding: 16px 18px; }
+.modal-body textarea, .modal-body input[type="number"], .modal-body select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+.modal-body textarea { font-family: 'Courier New', monospace; font-size: 0.82rem; min-height: 180px; }
+.modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.modal-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+}
+.modal-section h4 {
+    font-size: 0.82rem;
+    color: var(--eu-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 12px;
+    background: var(--eu-blue-light);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--eu-blue);
+    transition: width 0.15s;
+}
+
+/* Message Reader Side Drawer */
+.drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgba(0, 22, 66, 0.45);
+    display: none;
+    justify-content: flex-end;
+}
+.drawer-backdrop.open { display: flex; }
+
+.drawer-panel {
+    width: 560px;
+    max-width: 100%;
+    height: 100%;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -4px 0 22px rgba(0, 34, 102, 0.25);
+    border-left: 4px solid var(--eu-gold);
+}
+.drawer-head {
+    background: var(--eu-blue);
+    color: var(--white);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+.drawer-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px;
+}
+.reader-grid {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 6px 12px;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+.reader-grid dt { font-weight: 700; color: var(--text-secondary); }
+.reader-grid dd { margin: 0; word-break: break-word; }
+.reader-raw {
+    background: #0F172A;
+    color: #E2E8F0;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    font-family: 'Courier New', monospace;
+    font-size: 11.5px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    margin-top: 8px;
+}
+
+/* Full-Page Drag-and-Drop Overlay */
+#drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0, 51, 153, 0.88);
+    color: var(--white);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    border: 6px dashed var(--eu-gold);
+    pointer-events: none;
+}
+#drop-overlay.active { display: flex; }
+#drop-overlay h2 { font-size: 1.6rem; color: var(--eu-gold); }
+
+/* Footer */
+footer.dashboard-footer {
+    margin-top: 14px;
+    background: var(--eu-blue-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 720px) {
+    .map-panel { width: 200px; }
+    .modal-grid-2 { grid-template-columns: 1fr; }
+    .reader-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Print Styles (DIN A4) ── */
+@media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    body { background: #FFF; font-size: 9pt; }
+    .top-toolbar, .tab-bar, .map-panel, .map-right-ctrl, .table-actions, .toast-bar,
+    .modal-backdrop, .no-print { display: none !important; }
+    header.eu-header {
+        background: #003399 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        border-bottom: 3px solid #FFCC00 !important;
+    }
+    .map-shell { height: 340px; min-height: 300px; break-inside: avoid; }
+    table.data-table { min-width: 100%; font-size: 8.5pt; }
+    body.printing-single .app-shell { display: none !important; }
+    body.printing-single .drawer-backdrop { position: static; background: #FFF; display: block !important; }
+    body.printing-single .drawer-panel { width: 100%; box-shadow: none; border: none; height: auto; }
+    body.printing-single .drawer-head { background: #003399 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+/* Compact embed-friendly spacing for Google Sites / public webpages */
+.app-shell { padding: 8px 12px 20px; }
+header.eu-header { padding: 12px 18px 10px; }
+header.eu-header h1 { font-size: 1.25rem; }
+.top-toolbar { margin-top: 9px; padding-top: 9px; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+<header class="eu-header">
+    <div class="header-top">
+        <div class="header-title-block">
+            <div class="header-badge" data-i18n="header_badge">EU-Amateurfunk-Dashboard</div>
+            <h1 data-i18n="app_title">Lage-Dashboard</h1>
+            <p class="subtitle" data-i18n="app_subtitle">Auf dieser Webseite helfen Nachbarn Nachbarn: Funkamateure stellen hier Kommunikation in ihrer Nachbarschaft bereit, um etwaige Kommunikationsunterbrechungen zeitweise zu überbrücken. Damit steht dieses Angebot in der Tradition des freiwilligen Engagements, das in Europa eine mehrere hundert Jahre alte Geschichte hat.</p>
+        </div>
+        <div class="net-status-wrap">
+            <span id="net-pill" class="net-pill online">🟢 Online · OpenFreeMap</span>
+            <span id="sync-pill" class="net-pill">⏳ Loading...</span>
+        </div>
+    </div>
+    <div class="top-toolbar no-print">
+        <select id="lang-select" class="nav-btn" aria-label="Language" onchange="changeLanguage(this.value)">
+            <option value="de">🌐 Deutsch</option>
+            <option value="en">🌐 English</option>
+        </select>
+        <button class="nav-btn nav-gold" type="button" onclick="pullPublicSheet(true)" data-i18n="btn_refresh_now">🔄 Aktualisieren</button>
+        <span class="toolbar-spacer"></span>
+        <!-- Download button (exportDashboardBundle) disabled for public viewer; see google-sheets/SETUP_GUIDE.md to re-enable -->
+        <button class="nav-btn" type="button" onclick="window.print()" data-i18n="btn_print">🖨 Drucken</button>
+    </div>
+</header>
+
+<nav class="tab-bar no-print" id="tab-bar" role="tablist"></nav>
+
+<main class="main-card">
+    <div id="toast-bar" class="toast-bar" role="status" aria-live="polite">
+        <span id="toast-msg"></span>
+        <button type="button" class="btn btn-xs btn-secondary" onclick="hideToast()">✕</button>
+    </div>
+
+    <!-- Date-Time Filter Bar (All / 24h / 7d / 30d / Custom Range) & Local/UTC Switch -->
+    <div class="time-filter-bar no-print" id="time-filter-bar">
+        <div class="time-filter-group">
+            <span class="time-filter-label" data-i18n="lbl_time_filter">🕒 Zeitfilter:</span>
+            <div class="seg-group" role="group" aria-label="Time Filter">
+                <button type="button" class="seg-btn" data-time="all" onclick="setTimeFilter('all')" data-i18n="tf_all">Alle</button>
+                <button type="button" class="seg-btn" data-time="24h" onclick="setTimeFilter('24h')">24h</button>
+                <button type="button" class="seg-btn active" data-time="7d" onclick="setTimeFilter('7d')">7d</button>
+                <button type="button" class="seg-btn" data-time="30d" onclick="setTimeFilter('30d')">30d</button>
+                <button type="button" class="seg-btn" data-time="range" onclick="setTimeFilter('range')" data-i18n="tf_range">Zeitraum</button>
+            </div>
+            <span id="time-filter-status" class="tz-hint-pill" style="display:none;"></span>
+        </div>
+        <div class="time-filter-group">
+            <label for="filter-incident" class="time-filter-label" data-i18n="lbl_incident_filter">🏷 Einsatz / Übung:</label>
+            <select id="filter-incident" class="filter-select" onchange="setIncidentFilter(this.value)"></select>
+        </div>
+        <div class="time-filter-group" id="event-id-filter-group" style="display:none;">
+            <label for="filter-event-id" class="time-filter-label" data-i18n="lbl_event_id_filter">🌋 Event-ID:</label>
+            <select id="filter-event-id" class="filter-select" onchange="setEventIdFilter(this.value)"></select>
+        </div>
+        <div class="time-filter-group">
+            <span class="time-filter-label" data-i18n="lbl_tz_switch">⏱ Anzeige:</span>
+            <div class="seg-group" role="group" aria-label="Timezone Switch">
+                <button type="button" class="seg-btn tz-active" data-tz="utc" onclick="setTimeDisplayMode('utc')">🌍 UTC</button>
+                <button type="button" class="seg-btn" data-tz="local" onclick="setTimeDisplayMode('local')" id="btn-tz-local">🕒 Lokal</button>
+            </div>
+        </div>
+        <div class="range-picker-row" id="range-picker-row">
+            <label>
+                <span data-i18n="tf_from">Von:</span>
+                <input type="datetime-local" id="filter-range-start" oninput="onRangeInputChange()" onchange="onRangeInputChange()">
+            </label>
+            <label>
+                <span data-i18n="tf_to">Bis:</span>
+                <input type="datetime-local" id="filter-range-end" oninput="onRangeInputChange()" onchange="onRangeInputChange()">
+            </label>
+            <span id="range-tz-badge" class="tz-hint-pill">UTC</span>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="setRangeEndNow()" data-i18n="tf_to_now">⏱ Bis jetzt</button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="clearRangeInputs()" data-i18n="tf_clear_range">✕ Zurücksetzen</button>
+        </div>
+    </div>
+
+    <div id="kpi-strip" class="kpi-strip"></div>
+
+    <!-- KRITIS Infrastructure Hotspot Filter Bar (Lagemeldung Tab Only) -->
+    <div id="kritis-filter-bar" class="kritis-filter-bar no-print" aria-label="KRITIS Filter">
+        <div class="kritis-bar-head">
+            <div class="kritis-bar-left">
+                <span class="kritis-bar-title" data-i18n="kr_title">🏛 KRITIS-Brennpunktfilter</span>
+                <span id="kritis-active-pill" class="tz-hint-pill" style="display:none;"></span>
+                <button type="button" class="kritis-preset-btn" data-kr-preset="any_out" onclick="applyKritisPreset('any_out')" data-i18n="kr_pre_any_out">🔥 Beliebiger Ausfall</button>
+                <button type="button" class="kritis-preset-btn" data-kr-preset="any_issue" onclick="applyKritisPreset('any_issue')" data-i18n="kr_pre_any_issue">⚠️ Ausfall / Gestört</button>
+                <button type="button" class="kritis-preset-btn" data-kr-preset="power_telecom" onclick="applyKritisPreset('power_telecom')" data-i18n="kr_pre_pow_tel">⚡+📶 Strom &amp; Telekom aus</button>
+                <button type="button" class="kritis-preset-btn" data-kr-preset="all_ok" onclick="applyKritisPreset('all_ok')" data-i18n="kr_pre_all_ok">✅ Alles normal</button>
+            </div>
+            <div class="kritis-bar-right">
+                <span class="kritis-ctrl-label" data-i18n="kr_logic_lbl">Verknüpfung:</span>
+                <div class="seg-group" role="group" aria-label="Filter Logic">
+                    <button type="button" class="seg-btn active" data-kr-logic="and" onclick="setKritisLogic('and')" data-i18n="kr_logic_and">UND</button>
+                    <button type="button" class="seg-btn" data-kr-logic="or" onclick="setKritisLogic('or')" data-i18n="kr_logic_or">ODER</button>
+                </div>
+                <span class="kritis-ctrl-label" data-i18n="kr_color_lbl">Markerfarbe:</span>
+                <div class="seg-group" role="group" aria-label="Marker Color Mode">
+                    <button type="button" class="seg-btn active" data-kr-color="hazard" onclick="setLagemeldungColorMode('hazard')" data-i18n="kr_color_hazard">Gefahrenlage</button>
+                    <button type="button" class="seg-btn" data-kr-color="kritis" onclick="setLagemeldungColorMode('kritis')" data-i18n="kr_color_kritis">KRITIS-Zustand</button>
+                </div>
+                <button type="button" class="btn btn-secondary btn-xs" id="btn-kritis-reset" onclick="resetKritisFilter(true)" style="display:none;" data-i18n="kr_reset">✕ Filter zurücksetzen</button>
+            </div>
+        </div>
+        <div id="kritis-grid" class="kritis-grid"></div>
+    </div>
+
+    <!-- OpenFreeMap (MapLibre GL v4) + Built-In Offline EU Vector Fallback -->
+    <div id="map-shell" class="map-shell">
+        <canvas id="map-canvas"></canvas>
+        <div id="map-tiles"></div>
+        <div id="maplibre-container"></div>
+        <div id="map-markers"></div>
+        <div id="map-tooltip"></div>
+        <div id="map-popup"></div>
+
+        <div class="map-panel" id="map-panel">
+            <div class="map-panel-head">
+                <span data-i18n="panel_shown">Sichtbare Meldungen</span>
+                <span id="panel-count" class="count-pill">0 / 0</span>
+            </div>
+            <div class="search-box">
+                <input type="search" id="search-input" placeholder="Rufzeichen, Ort, Text..." data-i18n-placeholder="ph_search" oninput="onSearchChange()">
+                <button type="button" class="search-clear" id="search-clear" onclick="clearSearch()" aria-label="Clear">×</button>
+            </div>
+            <div id="map-legend"></div>
+            <button type="button" class="btn btn-secondary btn-xs" style="width:100%;margin-top:8px;" onclick="resetFiltersAndFit()" data-i18n="btn_show_all">Alle anzeigen &amp; zentrieren</button>
+            <div class="sub" style="margin-top:6px;" id="legend-hint" data-i18n="legend_hint">Kategorie anklicken zum Ein-/Ausblenden.</div>
+        </div>
+
+        <div class="map-right-ctrl">
+            <select id="basemap-select" class="layer-select" onchange="setBasemap(this.value)">
+                <option value="ofm-positron">🗺 OpenFreeMap Positron</option>
+                <option value="ofm-liberty">🛣 OpenFreeMap Liberty</option>
+                <option value="ofm-bright">☀️ OpenFreeMap Bright</option>
+                <option value="ofm-dark">🌙 OpenFreeMap Dark</option>
+                <option value="ofm-fiord">🌊 OpenFreeMap Fiord</option>
+                <option value="ofm-3d">🏙 OpenFreeMap 3D</option>
+                <option value="esri-sat">🛰 Satellit (Esri)</option>
+                <option value="offline-vec">📐 Offline EU Vektor &amp; Grid</option>
+            </select>
+            <div class="zoom-group">
+                <button type="button" onclick="mapEngine.zoomBy(1)" title="Zoom in">+</button>
+                <button type="button" onclick="mapEngine.zoomBy(-1)" title="Zoom out">−</button>
+                <button type="button" onclick="fitVisibleMarkers()" title="Fit all">⌖</button>
+            </div>
+        </div>
+
+        <div id="map-scale" class="map-scale">100 km</div>
+        <div id="map-attrib" class="map-attrib">OpenFreeMap © OpenMapTiles · © OpenStreetMap contributors</div>
+    </div>
+
+    <div class="table-header-row">
+        <h2>
+            <span id="table-title">Meldungen</span>
+            <span id="table-count" class="sub" style="text-transform:none;font-weight:500;"></span>
+        </h2>
+        <!-- Tab CSV/JSON download controls disabled for public viewer (focus on "Lesen" full-message reader); see google-sheets/SETUP_GUIDE.md to re-enable -->
+    </div>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+        </table>
+    </div>
+</main>
+
+<footer class="dashboard-footer">
+    <div>
+        <strong data-i18n="ft_ver_lbl">Version:</strong> <code>v3</code> &nbsp;|&nbsp;
+        <strong data-i18n="ft_upd_lbl">Stand:</strong> 2026-12-08 &nbsp;|&nbsp;
+        <strong>Design System:</strong> <code>laxnortheast-eu-design-01</code> &nbsp;|&nbsp;
+        <span>Read-Only Online Viewer · OpenFreeMap · Google Sheets Live Feed</span>
+    </div>
+    <div id="session-info"></div>
+</footer>
+</div>
+
+<!-- ── Read-Only Message Reader Side Drawer ── -->
+<div id="reader-drawer" class="drawer-backdrop" onclick="if(event.target===this)closeReader()">
+    <div class="drawer-panel">
+        <div class="drawer-head">
+            <div>
+                <h3 id="reader-title" style="font-size:1.05rem;">Meldung</h3>
+                <div id="reader-subtitle" style="font-size:0.78rem;color:#DCE6F7;"></div>
+            </div>
+            <button type="button" class="modal-close no-print" onclick="closeReader()">×</button>
+        </div>
+        <div class="drawer-content" id="reader-content"></div>
+    </div>
+</div>
+
+<script>
+/* ============================================================================
+   PUBLIC READ-ONLY CONFIGURATION (Safe for Google Sites / GitHub Pages)
+   Contains ONLY the read-only doGet endpoint and READ_KEY.
+   No write logic or write tokens exist anywhere in this file.
+   ============================================================================ */
+const ONLINE_CONFIG = {
+    sheetUrl: 'https://script.google.com/macros/s/AKfycbxOsiPbO6oq3iOFPCJ56XGkFpcv_XvcuDA_vmmNjQvqyCbi8fgz8bxM0gm8-Ch1_RtM/exec',
+    readKey:  'AKfycbxOsiPbO6oq3iOFPCJ56XGkFpcv_XvcuDA_vmmNjQvqyCbi8fgz8bxM0gm8-Ch1_RtM',
+    autoRefreshSec: 60
+};
+
+/* ============================================================================
+   PART 2: I18N, INDEXEDDB, OPENFREEMAP (MAPLIBRE GL v4) + OFFLINE VECTOR MAP
+   ============================================================================ */
+const I18N = {
+    de: {
+        header_badge: 'EU-Amateurfunk-Dashboard',
+        app_title: 'Lage-Dashboard',
+        app_subtitle: 'Auf dieser Webseite helfen Nachbarn Nachbarn: Funkamateure stellen hier Kommunikation in ihrer Nachbarschaft bereit, um etwaige Kommunikationsunterbrechungen zeitweise zu überbrücken. Damit steht dieses Angebot in der Tradition des freiwilligen Engagements, das in Europa eine mehrere hundert Jahre alte Geschichte hat.',
+        btn_refresh_now: '🔄 Aktualisieren',
+        btn_export_bundle: '💾 Alle als JSON',
+        btn_print: '🖨 Drucken',
+        net_online: '🟢 Online · OpenFreeMap',
+        net_offline: '🟡 Offline-Modus',
+        net_forced: '✈️ Offline erzwungen',
+        panel_shown: 'Sichtbare Meldungen',
+        ph_search: 'Rufzeichen, Ort, Text...',
+        tri_all: 'Alle',
+        tri_unread: 'Neu',
+        tri_reviewed: 'Geprüft',
+        btn_show_all: 'Alle anzeigen & zentrieren',
+        legend_hint: 'Kategorie anklicken zum Ein-/Ausblenden.',
+        lbl_csv_delim: 'CSV-Trennzeichen:',
+        btn_export_csv: '📊 Tab als CSV',
+        btn_export_tab_json: '💾 Tab als JSON',
+        ft_ver_lbl: 'Version:',
+        ft_upd_lbl: 'Stand:',
+        ft_offline_info: 'OpenFreeMap Vektorkarten · Online & Offline fähig · JSON, Winlink MIME/XML & CSV',
+        btn_cancel: 'Abbrechen',
+        btn_ingest_paste: '📥 Übernehmen',
+        tab_overview: 'Übersicht',
+        tab_lagemeldung: 'Lagemeldung',
+        tab_vierfach: 'Vierfach-Vordruck',
+        tab_wetter: 'Wettermeldung',
+        tab_ems98: 'EMS-98',
+        tab_station: 'Stationskapazitäten',
+        tab_bbk: 'BBK Checkliste',
+        kpi_total: 'Meldungen gesamt',
+        kpi_stations: 'Aktive Stationen',
+        kpi_unread: 'Ungelesen',
+        kpi_kritis_out: 'KRITIS-Ausfälle',
+        kpi_power_out: 'Strom ausgefallen',
+        kpi_telecom_issue: 'Telekom gestört/aus',
+        kpi_water_out: 'Wasser ausgefallen',
+        kpi_roads_out: 'Wege unpassierbar',
+        kpi_flash: 'Staatsnot / Blitz',
+        kpi_urgent: 'Sofort / Dringend',
+        kpi_unack: 'Unquittiert',
+        kpi_wx_sev: 'Mäßige/Schwere Schäden',
+        kpi_wx_temp: 'Ø Temperatur',
+        kpi_wx_wind: 'Max. Wind',
+        kpi_ems_max: 'Max. EMS-98',
+        kpi_ems_dmg: 'Schadensmeldungen (≥VI)',
+        kpi_ems_dg: 'Ø Schadensgrad',
+        kpi_st_qrv: 'Sofort QRV',
+        kpi_st_auto: 'Ø Autarkie (Std.)',
+        kpi_st_bos: 'Mit BOS/EOC-Anbindung',
+        kpi_bbk_avg: 'Ø Vorsorge-Score',
+        kpi_bbk_hi: 'Gut vorbereitet (≥90%)',
+        kpi_bbk_lo: 'Handlungsbedarf (<50%)',
+        btn_read: '👁 Lesen',
+        btn_read_full: '📄 Vollständig lesen',
+        btn_print_single: '🖨 Meldung drucken',
+        btn_copy_json: '📋 JSON kopieren',
+        lbl_raw_json: 'Original-JSON anzeigen',
+        lbl_no_coords: 'Keine gültigen Koordinaten',
+        empty_title: 'Derzeit keine Meldungen in diesem Tab vorhanden.',
+        empty_desc: 'Die Daten werden automatisch alle 60 Sekunden aus dem Google Sheet geladen.',
+        lbl_time_filter: '🕒 Zeitfilter:',
+        tf_all: 'Alle',
+        tf_range: 'Zeitraum',
+        tf_from: 'Von:',
+        tf_to: 'Bis:',
+        tf_to_now: '⏱ Bis jetzt',
+        tf_clear_range: '✕ Zurücksetzen',
+        lbl_tz_switch: '⏱ Zeitformat:',
+        tz_local_lbl: '🕒 Lokal',
+        kr_title: '🏛 KRITIS-Brennpunktfilter',
+        kr_pre_any_out: '🔥 Beliebiger Ausfall',
+        kr_pre_any_issue: '⚠️ Ausfall / Gestört',
+        kr_pre_pow_tel: '⚡+📶 Strom & Telekom aus',
+        kr_pre_all_ok: '✅ Alles normal',
+        kr_logic_lbl: 'Verknüpfung:',
+        kr_logic_and: 'UND',
+        kr_logic_or: 'ODER',
+        kr_color_lbl: 'Markerfarbe:',
+        kr_color_hazard: 'Gefahrenlage',
+        kr_color_kritis: 'KRITIS-Zustand',
+        kr_reset: '✕ Filter zurücksetzen',
+        kr_clear_domain: 'Alle',
+        kr_legend_hint: 'Farbe zeigt kritischsten KRITIS-Zustand (Filter oben).',
+        sec_originator_reader: 'Ersteller / Ausgefüllt von (Ortszeit)',
+        sec_operator_reader: 'Funkamateur & Standort (UTC)',
+        lbl_orig_name: 'Ausgefüllt von',
+        lbl_orig_phone: 'Direkte Telefonnr.',
+        lbl_orig_local_time: 'Erfasst (Ortszeit)',
+        lbl_radio_utc: 'Funkzeit (UTC)',
+        lbl_sent_utc: 'Gesendet (UTC)',
+        lbl_viewer_time: 'Anzeigezeit',
+        qc_time_ok: '✓ Zeit-Gegenprüfung OK',
+        qc_time_warn: '⚠️ Zeitabweichung prüfen',
+        lbl_incident_filter: '🏷 Einsatz / Übung:',
+        flt_all_incidents: 'Alle Einsätze / Übungen',
+        flt_no_incident: '(Ohne Einsatz / Übung)',
+        lbl_event_id_filter: '🌋 Event-ID:',
+        flt_all_event_ids: 'Alle Event-IDs',
+        flt_no_event_id: '(Ohne Event-ID)',
+        lbl_incident_short: 'Einsatz / Übung'
+    },
+    en: {
+        header_badge: 'EU Amateur Radio Dashboard',
+        app_title: 'Situational Dashboard',
+        app_subtitle: 'On this webpage, neighbors help neighbors: amateur radio operators provide local communications in their neighborhood to temporarily bridge communication outages. This effort stands in the centuries-old European tradition of voluntary community service.',
+        btn_refresh_now: '🔄 Refresh Now',
+        btn_export_bundle: '💾 Export All JSON',
+        btn_print: '🖨 Print',
+        net_online: '🟢 Online · OpenFreeMap',
+        net_offline: '🟡 Offline Mode',
+        net_forced: '✈️ Forced Offline',
+        panel_shown: 'Reports Shown',
+        ph_search: 'Callsign, area, text...',
+        tri_all: 'All',
+        tri_unread: 'Unread',
+        tri_reviewed: 'Reviewed',
+        btn_show_all: 'Show All & Fit Map',
+        legend_hint: 'Click a category to toggle visibility.',
+        lbl_csv_delim: 'CSV Delimiter:',
+        btn_export_csv: '📊 Export Tab CSV',
+        btn_export_tab_json: '💾 Export Tab JSON',
+        ft_ver_lbl: 'Version:',
+        ft_upd_lbl: 'Updated:',
+        ft_offline_info: 'OpenFreeMap Vector Tiles · Online & Offline Ready · JSON, Winlink MIME/XML & CSV',
+        btn_cancel: 'Cancel',
+        btn_ingest_paste: '📥 Import',
+        tab_overview: 'Overview',
+        tab_lagemeldung: 'SitRep (FwDV 100)',
+        tab_vierfach: 'Tactical Msg (DV 102)',
+        tab_wetter: 'Weather (DWD)',
+        tab_ems98: 'EMS-98 Quake',
+        tab_station: 'Station Capabilities',
+        tab_bbk: 'BBK Checklist',
+        kpi_total: 'Total Reports',
+        kpi_stations: 'Active Stations',
+        kpi_unread: 'Unread',
+        kpi_kritis_out: 'KRITIS Outages',
+        kpi_power_out: 'Power Out',
+        kpi_telecom_issue: 'Telecom Out/Deg',
+        kpi_water_out: 'Water Out',
+        kpi_roads_out: 'Roads Impassable',
+        kpi_flash: 'Flash / Emergency',
+        kpi_urgent: 'Urgent / Priority',
+        kpi_unack: 'Unacknowledged',
+        kpi_wx_sev: 'Mod/Severe Damage',
+        kpi_wx_temp: 'Avg Temp',
+        kpi_wx_wind: 'Max Wind',
+        kpi_ems_max: 'Max EMS-98',
+        kpi_ems_dmg: 'Damaging (≥VI)',
+        kpi_ems_dg: 'Avg Damage Grade',
+        kpi_st_qrv: 'Immediately QRV',
+        kpi_st_auto: 'Avg Autonomy (h)',
+        kpi_st_bos: 'With Agency Liaison',
+        kpi_bbk_avg: 'Avg Readiness Score',
+        kpi_bbk_hi: 'Well Prepared (≥90%)',
+        kpi_bbk_lo: 'Needs Action (<50%)',
+        btn_read: '👁 Read',
+        btn_read_full: '📄 Read Full Report',
+        btn_print_single: '🖨 Print Report',
+        btn_copy_json: '📋 Copy JSON',
+        lbl_raw_json: 'Show Raw JSON',
+        lbl_no_coords: 'No valid coordinates',
+        empty_title: 'No reports currently available in this tab.',
+        empty_desc: 'Data refreshes automatically from Google Sheets every 60 seconds.',
+        lbl_time_filter: '🕒 Time Filter:',
+        tf_all: 'All',
+        tf_range: 'Date Range',
+        tf_from: 'From:',
+        tf_to: 'To:',
+        tf_to_now: '⏱ To Now',
+        tf_clear_range: '✕ Reset',
+        lbl_tz_switch: '⏱ Display:',
+        tz_local_lbl: '🕒 Local',
+        kr_title: '🏛 KRITIS Hotspot Filter',
+        kr_pre_any_out: '🔥 Any Outage',
+        kr_pre_any_issue: '⚠️ Outage / Degraded',
+        kr_pre_pow_tel: '⚡+📶 Power & Telecom Out',
+        kr_pre_all_ok: '✅ All Normal',
+        kr_logic_lbl: 'Match:',
+        kr_logic_and: 'AND',
+        kr_logic_or: 'OR',
+        kr_color_lbl: 'Marker Color:',
+        kr_color_hazard: 'Hazard',
+        kr_color_kritis: 'KRITIS Status',
+        kr_reset: '✕ Reset Filter',
+        kr_clear_domain: 'All',
+        kr_legend_hint: 'Color reflects worst KRITIS status (use filter above).',
+        sec_originator_reader: 'Form Completed By / Originator (Local Time)',
+        sec_operator_reader: 'Amateur Radio Operator & Position (UTC)',
+        lbl_orig_name: 'Completed By',
+        lbl_orig_phone: 'Direct Phone',
+        lbl_orig_local_time: 'Form Entry (Local)',
+        lbl_radio_utc: 'Radio Time (UTC)',
+        lbl_sent_utc: 'Sent Time (UTC)',
+        lbl_viewer_time: 'Displayed Time',
+        qc_time_ok: '✓ Time Cross-Check OK',
+        qc_time_warn: '⚠️ Check Time Difference',
+        lbl_incident_filter: '🏷 Incident / Exercise:',
+        flt_all_incidents: 'All Incidents / Exercises',
+        flt_no_incident: '(No Incident / Exercise)',
+        lbl_event_id_filter: '🌋 Event ID:',
+        flt_all_event_ids: 'All Event IDs',
+        flt_no_event_id: '(No Event ID)',
+        lbl_incident_short: 'Incident / Exercise'
+    }
+};
+
+function currentLang() { return document.documentElement.lang || 'de'; }
+function T(key) { const d = I18N[currentLang()] || I18N.de; return d[key] !== undefined ? d[key] : key; }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+/* ── IndexedDB Persistence (Session Records + OpenFreeMap & Raster Tile Cache) ── */
+const DashboardDB = (() => {
+    const DB_NAME = 'LaxnortheastEuDashboardV1';
+    const DB_VER = 2;
+    let dbPromise = null;
+
+    function open() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise(resolve => {
+            if (typeof indexedDB === 'undefined') { resolve(null); return; }
+            const req = indexedDB.open(DB_NAME, DB_VER);
+            req.onupgradeneeded = e => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+                if (!db.objectStoreNames.contains('tiles')) db.createObjectStore('tiles');
+                if (!db.objectStoreNames.contains('ofm_cache')) db.createObjectStore('ofm_cache');
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+        });
+        return dbPromise;
+    }
+
+    async function get(store, key) {
+        const db = await open();
+        if (!db) return null;
+        return new Promise(resolve => {
+            const tx = db.transaction(store, 'readonly');
+            const req = tx.objectStore(store).get(key);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => resolve(null);
+        });
+    }
+
+    async function put(store, key, val) {
+        const db = await open();
+        if (!db) return false;
+        return new Promise(resolve => {
+            const tx = db.transaction(store, 'readwrite');
+            tx.objectStore(store).put(val, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+        });
+    }
+
+    async function clear(store) {
+        const db = await open();
+        if (!db) return false;
+        return new Promise(resolve => {
+            const tx = db.transaction(store, 'readwrite');
+            tx.objectStore(store).clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+        });
+    }
+
+    async function getAllEntries(store) {
+        const db = await open();
+        if (!db) return [];
+        return new Promise(resolve => {
+            const tx = db.transaction(store, 'readonly');
+            const entries = [];
+            const req = tx.objectStore(store).openCursor();
+            req.onsuccess = e => {
+                const cur = e.target.result;
+                if (cur) { entries.push([cur.key, cur.value]); cur.continue(); }
+                else resolve(entries);
+            };
+            req.onerror = () => resolve([]);
+        });
+    }
+
+    return { get, put, clear, getAllEntries };
+})();
+
+/* ── OpenFreeMap Styles & Basemap Configuration ── */
+const OFM_BASE = 'https://tiles.openfreemap.org/styles/';
+const BASEMAPS = {
+    'ofm-positron': { name: 'OpenFreeMap Positron', type: 'ofm', styleUrl: OFM_BASE + 'positron', maxZ: 14, attrib: 'OpenFreeMap © OpenMapTiles · © OSM contributors' },
+    'ofm-liberty':  { name: 'OpenFreeMap Liberty',  type: 'ofm', styleUrl: OFM_BASE + 'liberty',  maxZ: 14, attrib: 'OpenFreeMap © OpenMapTiles · © OSM contributors' },
+    'ofm-bright':   { name: 'OpenFreeMap Bright',   type: 'ofm', styleUrl: OFM_BASE + 'bright',   maxZ: 14, attrib: 'OpenFreeMap © OpenMapTiles · © OSM contributors' },
+    'ofm-dark':     { name: 'OpenFreeMap Dark',     type: 'ofm', styleUrl: OFM_BASE + 'dark',     maxZ: 14, attrib: 'OpenFreeMap © OpenMapTiles · © OSM contributors' },
+    'ofm-fiord':    { name: 'OpenFreeMap Fiord',    type: 'ofm', styleUrl: OFM_BASE + 'fiord',    maxZ: 14, attrib: 'OpenFreeMap © OpenMapTiles · © OSM contributors' },
+    'ofm-3d':       { name: 'OpenFreeMap 3D',       type: 'ofm', styleUrl: OFM_BASE + 'liberty',  maxZ: 14, is3D: true, attrib: 'OpenFreeMap 3D © OpenMapTiles · © OSM contributors' },
+    'esri-sat':     { name: 'Esri Satellite',       type: 'raster', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', maxZ: 17, attrib: 'Imagery © Esri, Maxar' },
+    'offline-vec':  { name: 'Offline EU Vector',    type: 'offline', maxZ: 16, attrib: 'Offline EU/DACH Vector + Maidenhead Grid' }
+};
+
+/* ── Dynamic MapLibre GL JS Loader (Local ./assets/ first -> unpkg CDN -> Graceful Fallback) ── */
+function loadCssFile(href) {
+    return new Promise(resolve => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        link.onload = () => resolve(true);
+        link.onerror = () => { link.remove(); resolve(false); };
+        document.head.appendChild(link);
+    });
+}
+
+function loadJsFile(src) {
+    return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = () => resolve(true);
+        s.onerror = () => { s.remove(); resolve(false); };
+        document.head.appendChild(s);
+    });
+}
+
+async function ensureMapLibreLoaded() {
+    if (typeof window.maplibregl !== 'undefined') return true;
+    // 1. Try local ./assets/ folder first (100% air-gapped offline support!)
+    const localOk = (await Promise.all([
+        loadCssFile('./assets/maplibre-gl.css'),
+        loadJsFile('./assets/maplibre-gl.js')
+    ]))[1];
+    if (localOk && typeof window.maplibregl !== 'undefined') return true;
+    // 2. Fall back to CDN when online
+    if (navigator.onLine) {
+        const cdnOk = (await Promise.all([
+            loadCssFile('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'),
+            loadJsFile('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js')
+        ]))[1];
+        if (cdnOk && typeof window.maplibregl !== 'undefined') return true;
+    }
+    return false;
+}
+
+/* ── OpenFreeMap IndexedDB Cache Helpers + MapLibre v4 Custom Protocol ── */
+let ofmProtocolRegistered = false;
+
+function classifyOfmUrl(url) {
+    if (url.includes('/styles/')) return 'style';
+    if (url.includes('/fonts/') || url.includes('/glyphs/')) return 'glyph';
+    if (url.includes('sprite')) return 'sprite';
+    if (/\/\d+\/\d+\/\d+\.(pbf|mvt)/i.test(url)) return 'vtile';
+    if (/tile\/\d+\/\d+\/\d+/i.test(url) || /\.(png|jpg|jpeg|webp)$/i.test(url)) return 'rtile';
+    return 'tilejson';
+}
+
+async function fetchAndCacheBinary(url, forceOffline = false, signal = undefined) {
+    const cached = await DashboardDB.get('ofm_cache', url);
+    if (cached && cached.buf) {
+        return { buf: cached.buf, contentType: cached.contentType || '', fromCache: true };
+    }
+    if (forceOffline || !navigator.onLine) {
+        return null;
+    }
+    const res = await fetch(url, { mode: 'cors', signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+    const buf = await res.arrayBuffer();
+    const contentType = res.headers.get('content-type') || '';
+    // Passive background caching into IndexedDB
+    DashboardDB.put('ofm_cache', url, { buf, contentType, kind: classifyOfmUrl(url), ts: Date.now() }).catch(() => {});
+    return { buf, contentType, fromCache: false };
+}
+
+async function fetchCachedJson(url, forceOffline = false) {
+    const item = await fetchAndCacheBinary(url, forceOffline);
+    if (!item) return null;
+    return JSON.parse(new TextDecoder('utf-8').decode(item.buf));
+}
+
+function registerOfmOfflineProtocol(getForceOfflineFn) {
+    if (ofmProtocolRegistered || typeof window.maplibregl === 'undefined') return;
+    ofmProtocolRegistered = true;
+    window.maplibregl.addProtocol('ofm-cache', async (params, abortController) => {
+        const realUrl = params.url.replace(/^ofm-cache:\/\//, '');
+        const forceOffline = getForceOfflineFn();
+        try {
+            const item = await fetchAndCacheBinary(realUrl, forceOffline, abortController?.signal);
+            if (!item) {
+                if (params.type === 'json') throw new Error('Offline: JSON resource not cached');
+                return { data: new ArrayBuffer(0) };
+            }
+            if (params.type === 'json') {
+                return { data: JSON.parse(new TextDecoder('utf-8').decode(item.buf)) };
+            }
+            if (params.type === 'string') {
+                return { data: new TextDecoder('utf-8').decode(item.buf) };
+            }
+            return { data: item.buf.slice(0) };
+        } catch (err) {
+            if (params.type === 'json') throw err;
+            return { data: new ArrayBuffer(0) };
+        }
+    });
+}
+
+/* ── Embedded Offline Vector Outlines (Europe + DACH Countries + Reference Cities) ── */
+const EU_VECTOR_POLYGONS = [
+    { fill: '#EAEFF6', stroke: '#93A8C8', width: 1.3, pts: [[36.0,-9.0],[43.5,-9.3],[43.4,-1.8],[48.4,-4.7],[50.9,1.8],[53.5,6.0],[55.0,8.4],[57.7,10.6],[54.5,10.2],[54.0,14.2],[54.8,18.4],[56.0,21.0],[59.4,24.7],[60.0,30.0],[55.0,30.0],[46.5,30.5],[45.0,29.5],[41.2,29.0],[40.0,26.0],[38.0,23.7],[36.5,22.5],[40.5,19.4],[45.6,13.8],[44.0,12.6],[40.5,18.0],[38.0,15.7],[41.9,12.2],[44.4,8.9],[43.3,5.4],[42.4,3.1],[38.5,-0.5],[36.0,-5.6],[36.0,-9.0]] },
+    { fill: '#EAEFF6', stroke: '#93A8C8', width: 1.2, pts: [[50.1,-5.5],[51.5,-3.2],[53.4,-4.5],[55.8,-4.8],[58.6,-3.1],[57.5,-1.8],[55.8,-2.1],[52.9,1.7],[51.1,1.4],[50.1,-5.5]] },
+    { fill: '#EAEFF6', stroke: '#93A8C8', width: 1.1, pts: [[51.5,-9.8],[54.5,-8.3],[55.3,-6.2],[52.2,-6.4],[51.5,-9.8]] },
+    { fill: '#EAEFF6', stroke: '#93A8C8', width: 1.2, pts: [[58.0,7.0],[62.0,5.0],[65.0,11.0],[69.0,18.0],[71.0,25.0],[69.0,29.0],[65.5,24.0],[60.5,18.0],[55.4,13.0],[57.7,11.8],[59.0,10.5],[58.0,7.0]] },
+    { fill: '#E3ECF9', stroke: '#003399', width: 1.6, pts: [[54.9,8.4],[54.4,10.1],[53.9,14.2],[52.5,14.6],[50.8,14.8],[50.2,12.1],[49.0,13.8],[48.5,13.8],[47.5,13.0],[47.4,10.2],[47.6,7.6],[49.0,8.2],[49.5,6.4],[50.8,6.0],[52.3,7.1],[53.3,7.0],[53.9,8.7],[54.9,8.4]] },
+    { fill: '#E3ECF9', stroke: '#003399', width: 1.6, pts: [[47.5,9.5],[47.6,10.2],[47.5,13.0],[48.5,13.8],[49.0,15.0],[48.8,16.9],[47.7,17.1],[46.8,16.0],[46.4,14.6],[46.6,12.2],[47.0,10.5],[47.5,9.5]] },
+    { fill: '#E3ECF9', stroke: '#003399', width: 1.5, pts: [[47.6,7.6],[47.8,8.6],[47.5,9.5],[46.6,10.4],[45.8,9.0],[46.0,7.0],[46.2,6.0],[47.5,6.9],[47.6,7.6]] }
+];
+
+const EU_CITIES = [
+    ['Berlin', 52.52, 13.40], ['Wien', 48.21, 16.37], ['München', 48.14, 11.58],
+    ['Hamburg', 53.55, 9.99], ['Frankfurt', 50.11, 8.68], ['Köln', 50.94, 6.96],
+    ['Zürich', 47.37, 8.54], ['Graz', 47.07, 15.44], ['St. Pölten', 48.20, 15.63],
+    ['Nürnberg', 49.45, 11.08], ['Stuttgart', 48.78, 9.18], ['Linz', 48.31, 14.29],
+    ['Innsbruck', 47.27, 11.40], ['Prag', 50.08, 14.44], ['Paris', 48.86, 2.35],
+    ['Brüssel', 50.85, 4.35], ['Amsterdam', 52.37, 4.90], ['Warschau', 52.23, 21.01]
+];
+
+/* ── Unified Map Engine: OpenFreeMap (MapLibre GL v4) + Built-In Offline Fallback ── */
+class SlippyMap {
+    constructor(shellId) {
+        this.shell = document.getElementById(shellId);
+        this.canvas = document.getElementById('map-canvas');
+        this.ctx = this.canvas?.getContext('2d');
+        this.tilesEl = document.getElementById('map-tiles');
+        this.mlEl = document.getElementById('maplibre-container');
+        this.markersEl = document.getElementById('map-markers');
+        this.tooltipEl = document.getElementById('map-tooltip');
+        this.popupEl = document.getElementById('map-popup');
+        this.scaleEl = document.getElementById('map-scale');
+        this.attribEl = document.getElementById('map-attrib');
+
+        this.lat = 49.2;
+        this.lon = 12.2;
+        this.zoom = 6;
+        this.minZoom = 3;
+        this.maxZoom = 18;
+        this.basemap = 'ofm-positron';
+        this.forceOffline = false;
+
+        // Built-in Canvas / Raster fallback state
+        this.tileUrlCache = new Map();
+        this.activeTileEls = new Map();
+        this.markers = [];
+        this.popupLatLon = null;
+        this.dragging = false;
+        this.dragMoved = false;
+
+        // OpenFreeMap MapLibre GL state
+        this.mlAvailable = false;
+        this.mlActive = false;
+        this.mlMap = null;
+        this.mlMarkers = [];
+        this.mlPopup = null;
+
+        if (this.shell) this._bindFallbackEvents();
+    }
+
+    async initOpenFreeMap() {
+        this.mlAvailable = await ensureMapLibreLoaded();
+        if (this.mlAvailable) {
+            registerOfmOfflineProtocol(() => this.forceOffline);
+            await this.applyBasemap(this.basemap);
+        } else {
+            this.mlActive = false;
+            this.render();
+        }
+        updateNetworkPill();
+    }
+
+    _buildEsriRasterStyle() {
+        return {
+            version: 8,
+            sources: {
+                'esri-sat': {
+                    type: 'raster',
+                    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                    tileSize: 256,
+                    attribution: 'Imagery © Esri, Maxar'
+                }
+            },
+            layers: [{ id: 'esri-sat-layer', type: 'raster', source: 'esri-sat' }]
+        };
+    }
+
+    _add3dBuildingsIfRequested(bm) {
+        if (!this.mlMap) return;
+        if (!bm.is3D) {
+            this.mlMap.easeTo({ pitch: 0, bearing: 0, duration: 250 });
+            return;
+        }
+        const apply = () => {
+            if (!this.mlMap || this.mlMap.getLayer('ofm-3d-buildings')) return;
+            const style = this.mlMap.getStyle();
+            const src = Object.keys(style?.sources || {}).find(k => style.sources[k].type === 'vector');
+            if (!src) return;
+            this.mlMap.addLayer({
+                id: 'ofm-3d-buildings',
+                type: 'fill-extrusion',
+                source: src,
+                'source-layer': 'building',
+                minzoom: 13,
+                paint: {
+                    'fill-extrusion-color': '#C2CEE0',
+                    'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
+                    'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+                    'fill-extrusion-opacity': 0.85
+                }
+            });
+            this.mlMap.easeTo({ pitch: 45, bearing: -15, duration: 300 });
+        };
+        if (this.mlMap.isStyleLoaded()) apply();
+        else this.mlMap.once('styledata', apply);
+    }
+
+    async applyBasemap(bmKey) {
+        this.basemap = bmKey;
+        const bm = BASEMAPS[bmKey] || BASEMAPS['ofm-positron'];
+
+        if (bm.type === 'offline' || !this.mlAvailable) {
+            this._deactivateMapLibre();
+            this.render();
+            return;
+        }
+
+        // Resolve style JSON via IndexedDB cache first (enables 100% offline OpenFreeMap!)
+        let styleObj = null;
+        try {
+            if (bm.type === 'ofm') {
+                styleObj = await fetchCachedJson(bm.styleUrl, this.forceOffline);
+            } else if (bm.type === 'raster') {
+                styleObj = this._buildEsriRasterStyle();
+            }
+        } catch (e) { styleObj = null; }
+
+        if (!styleObj) {
+            // Style not cached and offline -> seamlessly fall back to built-in EU Vector Canvas!
+            this._deactivateMapLibre();
+            this.render();
+            if (this.forceOffline || !navigator.onLine) {
+                showToast('warn', `✈️ "${bm.name}" is not cached offline yet — showing built-in EU/DACH Vector Map. Download an OpenFreeMap region while online to cache it.`);
+            }
+            return;
+        }
+
+        this.mlEl.classList.add('active');
+        this.markersEl.style.display = 'none';
+        this.tilesEl.style.display = 'none';
+        this.popupEl.style.display = 'none';
+        this.mlActive = true;
+
+        if (!this.mlMap) {
+            this.mlMap = new window.maplibregl.Map({
+                container: this.mlEl,
+                style: styleObj,
+                center: [this.lon, this.lat],
+                zoom: this.zoom,
+                attributionControl: false,
+                transformRequest: url => {
+                    if (/^https:\/\/(tiles\.openfreemap\.org|server\.arcgisonline\.com)\//i.test(url)) {
+                        return { url: 'ofm-cache://' + url };
+                    }
+                    return { url };
+                }
+            });
+            this.mlMap.on('move', () => {
+                const c = this.mlMap.getCenter();
+                this.lat = c.lat;
+                this.lon = c.lng;
+                this.zoom = Math.round(this.mlMap.getZoom());
+                this._renderScaleBar();
+                const curBm = BASEMAPS[this.basemap] || BASEMAPS['ofm-positron'];
+                if (this.attribEl) this.attribEl.textContent = `${curBm.attrib} · Z${this.mlMap.getZoom().toFixed(1)}`;
+            });
+            this.mlMap.on('click', e => {
+                if (!e.originalEvent?.target?.closest('.pin-wrap')) {
+                    this.closePopup();
+                    if (typeof selectRecord === 'function') selectRecord(null);
+                }
+            });
+        } else {
+            this.mlMap.setStyle(styleObj);
+            this.mlMap.jumpTo({ center: [this.lon, this.lat], zoom: this.zoom });
+        }
+
+        this._add3dBuildingsIfRequested(bm);
+        this._renderMapLibreMarkers();
+        this._renderScaleBar();
+        if (this.attribEl) this.attribEl.textContent = `${bm.attrib} · Z${this.zoom}`;
+    }
+
+    _deactivateMapLibre() {
+        this.mlActive = false;
+        if (this.mlEl) this.mlEl.classList.remove('active');
+        if (this.markersEl) this.markersEl.style.display = 'block';
+        if (this.tilesEl) this.tilesEl.style.display = 'block';
+        if (this.mlPopup) { this.mlPopup.remove(); this.mlPopup = null; }
+    }
+
+    _bindFallbackEvents() {
+        let startX = 0, startY = 0, startCenterPx = null;
+        const onDown = (clientX, clientY, target) => {
+            if (this.mlActive || target.closest('.map-panel, .map-right-ctrl, #map-popup, .pin-wrap')) return;
+            this.dragging = true;
+            this.dragMoved = false;
+            startX = clientX; startY = clientY;
+            startCenterPx = this.latLonToWorld(this.lat, this.lon, this.zoom);
+            this.shell.style.cursor = 'grabbing';
+        };
+        const onMove = (clientX, clientY) => {
+            if (!this.dragging || this.mlActive) return;
+            const dx = clientX - startX, dy = clientY - startY;
+            if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.dragMoved = true;
+            const ll = this.worldToLatLon(startCenterPx.x - dx, startCenterPx.y - dy, this.zoom);
+            this.lat = Math.max(-82, Math.min(82, ll.lat));
+            this.lon = ((ll.lon + 540) % 360) - 180;
+            this.render();
+        };
+        const onUp = () => {
+            if (!this.dragging) return;
+            this.dragging = false;
+            this.shell.style.cursor = 'grab';
+        };
+
+        this.shell.style.cursor = 'grab';
+        this.shell.addEventListener('mousedown', e => onDown(e.clientX, e.clientY, e.target));
+        window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', onUp);
+
+        this.shell.addEventListener('touchstart', e => {
+            if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY, e.target);
+        }, { passive: true });
+        window.addEventListener('touchmove', e => {
+            if (this.dragging && e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', onUp);
+
+        this.shell.addEventListener('wheel', e => {
+            if (this.mlActive || e.target.closest('.map-panel, #map-popup')) return;
+            e.preventDefault();
+            const rect = this.shell.getBoundingClientRect();
+            this.zoomAt(this.zoom + (e.deltaY < 0 ? 1 : -1), e.clientX - rect.left, e.clientY - rect.top);
+        }, { passive: false });
+
+        this.shell.addEventListener('dblclick', e => {
+            if (this.mlActive || e.target.closest('.map-panel, .map-right-ctrl, #map-popup, .pin-wrap')) return;
+            const rect = this.shell.getBoundingClientRect();
+            this.zoomAt(this.zoom + 1, e.clientX - rect.left, e.clientY - rect.top);
+        });
+
+        this.shell.addEventListener('click', e => {
+            if (this.mlActive || this.dragMoved) return;
+            if (!e.target.closest('.map-panel, .map-right-ctrl, #map-popup, .pin-wrap')) {
+                this.closePopup();
+                if (typeof selectRecord === 'function') selectRecord(null);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (this.mlActive && this.mlMap) this.mlMap.resize();
+            else this.render();
+        });
+    }
+
+    latLonToWorld(lat, lon, z) {
+        const n = 256 * Math.pow(2, z);
+        const x = ((lon + 180) / 360) * n;
+        const rad = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
+        const y = (0.5 - Math.log((1 + Math.sin(rad)) / (1 - Math.sin(rad))) / (4 * Math.PI)) * n;
+        return { x, y };
+    }
+
+    worldToLatLon(x, y, z) {
+        const n = 256 * Math.pow(2, z);
+        const lon = (x / n) * 360 - 180;
+        const mercN = Math.PI * (1 - 2 * y / n);
+        const lat = (180 / Math.PI) * Math.atan(Math.sinh(mercN));
+        return { lat, lon };
+    }
+
+    latLonToScreen(lat, lon) {
+        const w = this.shell.clientWidth, h = this.shell.clientHeight;
+        const c = this.latLonToWorld(this.lat, this.lon, this.zoom);
+        const p = this.latLonToWorld(lat, lon, this.zoom);
+        return { x: (w / 2) + (p.x - c.x), y: (h / 2) + (p.y - c.y) };
+    }
+
+    getBounds() {
+        if (this.mlActive && this.mlMap) {
+            const b = this.mlMap.getBounds();
+            return { north: b.getNorth(), south: b.getSouth(), east: b.getEast(), west: b.getWest() };
+        }
+        const w = this.shell.clientWidth || 800, h = this.shell.clientHeight || 500;
+        const c = this.latLonToWorld(this.lat, this.lon, this.zoom);
+        const nw = this.worldToLatLon(c.x - w / 2, c.y - h / 2, this.zoom);
+        const se = this.worldToLatLon(c.x + w / 2, c.y + h / 2, this.zoom);
+        return { north: nw.lat, west: nw.lon, south: se.lat, east: se.lon };
+    }
+
+    zoomAt(newZ, sx, sy) {
+        const clamped = Math.max(this.minZoom, Math.min(this.maxZoom, Math.round(newZ)));
+        if (clamped === this.zoom) return;
+        const w = this.shell.clientWidth, h = this.shell.clientHeight;
+        const cOld = this.latLonToWorld(this.lat, this.lon, this.zoom);
+        const anchorLL = this.worldToLatLon(cOld.x + (sx - w / 2), cOld.y + (sy - h / 2), this.zoom);
+        this.zoom = clamped;
+        const anchorNew = this.latLonToWorld(anchorLL.lat, anchorLL.lon, this.zoom);
+        const cNew = this.worldToLatLon(anchorNew.x - (sx - w / 2), anchorNew.y - (sy - h / 2), this.zoom);
+        this.lat = Math.max(-82, Math.min(82, cNew.lat));
+        this.lon = ((cNew.lon + 540) % 360) - 180;
+        this.render();
+    }
+
+    zoomBy(delta) {
+        if (this.mlActive && this.mlMap) {
+            this.mlMap.easeTo({ zoom: this.mlMap.getZoom() + delta, duration: 220 });
+            return;
+        }
+        const w = this.shell.clientWidth, h = this.shell.clientHeight;
+        this.zoomAt(this.zoom + delta, w / 2, h / 2);
+    }
+
+    flyTo(lat, lon, targetZ) {
+        this.lat = lat;
+        this.lon = lon;
+        if (targetZ !== undefined) this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, Math.round(targetZ)));
+        if (this.mlActive && this.mlMap) {
+            this.mlMap.flyTo({ center: [lon, lat], zoom: Math.max(this.mlMap.getZoom(), targetZ ?? this.zoom), duration: 650 });
+            return;
+        }
+        this.render();
+    }
+
+    fitPoints(points) {
+        if (!points || !points.length) {
+            this.flyTo(49.2, 12.2, 6);
+            return;
+        }
+        if (points.length === 1) {
+            this.flyTo(points[0].lat, points[0].lon, 11);
+            return;
+        }
+        if (this.mlActive && this.mlMap) {
+            const bounds = new window.maplibregl.LngLatBounds();
+            points.forEach(p => bounds.extend([p.lon, p.lat]));
+            this.mlMap.fitBounds(bounds, { padding: { top: 40, bottom: 40, left: 265, right: 60 }, maxZoom: 12, duration: 500 });
+            return;
+        }
+        let minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+        for (const p of points) {
+            if (p.lat < minLat) minLat = p.lat;
+            if (p.lat > maxLat) maxLat = p.lat;
+            if (p.lon < minLon) minLon = p.lon;
+            if (p.lon > maxLon) maxLon = p.lon;
+        }
+        const w = (this.shell.clientWidth || 800) * 0.72;
+        const h = (this.shell.clientHeight || 450) * 0.72;
+        let bestZ = this.minZoom;
+        for (let z = 14; z >= this.minZoom; z--) {
+            const p1 = this.latLonToWorld(maxLat, minLon, z);
+            const p2 = this.latLonToWorld(minLat, maxLon, z);
+            if (Math.abs(p2.x - p1.x) <= w && Math.abs(p2.y - p1.y) <= h) { bestZ = z; break; }
+        }
+        this.lat = (minLat + maxLat) / 2;
+        this.lon = (minLon + maxLon) / 2;
+        this.zoom = bestZ;
+        this.render();
+    }
+
+    setMarkers(markerDefs) {
+        this.markers = markerDefs;
+        if (this.mlActive && this.mlMap) this._renderMapLibreMarkers();
+        else this._renderFallbackMarkers();
+    }
+
+    _renderMapLibreMarkers() {
+        for (const m of this.mlMarkers) m.remove();
+        this.mlMarkers = [];
+        if (!this.mlMap) return;
+        const w = this.shell.clientWidth;
+
+        for (const def of this.markers) {
+            const wrap = document.createElement('div');
+            wrap.className = 'pin-wrap' + (def.selected ? ' selected' : '');
+            wrap.innerHTML = `<div class="pin${def.selected ? ' sel' : ''}${def.unread ? ' unread-ring' : ''}" style="background:${def.color}">${esc(def.badge || '')}</div>`;
+            wrap.addEventListener('mouseenter', e => {
+                const rect = this.shell.getBoundingClientRect();
+                const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+                this.tooltipEl.innerHTML = def.tooltip;
+                this.tooltipEl.style.display = 'block';
+                this.tooltipEl.style.left = Math.min(w - 265, Math.max(8, mx + 14)) + 'px';
+                this.tooltipEl.style.top = Math.max(8, my - 36) + 'px';
+            });
+            wrap.addEventListener('mouseleave', () => { this.tooltipEl.style.display = 'none'; });
+            wrap.addEventListener('click', e => {
+                e.stopPropagation();
+                this.tooltipEl.style.display = 'none';
+                def.onClick();
+            });
+            const mlm = new window.maplibregl.Marker({ element: wrap, offset: [def.dx || 0, 0] })
+                .setLngLat([def.lon, def.lat])
+                .addTo(this.mlMap);
+            this.mlMarkers.push(mlm);
+        }
+    }
+
+    openPopup(lat, lon, html) {
+        if (this.mlActive && this.mlMap) {
+            if (this.mlPopup) this.mlPopup.remove();
+            this.mlPopup = new window.maplibregl.Popup({ maxWidth: '350px', offset: 14 })
+                .setLngLat([lon, lat])
+                .setHTML(html)
+                .addTo(this.mlMap);
+            return;
+        }
+        this.popupLatLon = { lat, lon };
+        this.popupEl.innerHTML = `<button type="button" class="popup-close" onclick="mapEngine.closePopup()">×</button>${html}`;
+        this.popupEl.style.display = 'block';
+        this._positionPopup();
+    }
+
+    closePopup() {
+        if (this.mlPopup) { this.mlPopup.remove(); this.mlPopup = null; }
+        this.popupLatLon = null;
+        if (this.popupEl) this.popupEl.style.display = 'none';
+    }
+
+    _positionPopup() {
+        if (!this.popupLatLon || this.popupEl.style.display === 'none') return;
+        const pt = this.latLonToScreen(this.popupLatLon.lat, this.popupLatLon.lon);
+        const w = this.shell.clientWidth, h = this.shell.clientHeight;
+        const pw = this.popupEl.offsetWidth || 340, ph = this.popupEl.offsetHeight || 220;
+        let left = Math.max(12, Math.min(w - pw - 12, pt.x - pw / 2));
+        let top = pt.y - ph - 18;
+        if (top < 10) top = pt.y + 18;
+        top = Math.max(10, Math.min(h - ph - 10, top));
+        this.popupEl.style.left = left + 'px';
+        this.popupEl.style.top = top + 'px';
+    }
+
+    render() {
+        if (!this.shell) return;
+        if (this.mlActive && this.mlMap) {
+            this._renderMapLibreMarkers();
+            this._renderScaleBar();
+            return;
+        }
+        this._renderVectorCanvas();
+        this._renderFallbackRasterTiles();
+        this._renderFallbackMarkers();
+        this._positionPopup();
+        this._renderScaleBar();
+        const bm = BASEMAPS[this.basemap] || BASEMAPS['offline-vec'];
+        if (this.attribEl) this.attribEl.textContent = `${bm.type === 'offline' ? bm.attrib : 'Offline EU/DACH Vector Fallback'} · Z${this.zoom}`;
+    }
+
+    _renderVectorCanvas() {
+        const w = this.shell.clientWidth, h = this.shell.clientHeight;
+        if (!w || !h || !this.ctx) return;
+        const dpr = window.devicePixelRatio || 1;
+        if (this.canvas.width !== w * dpr || this.canvas.height !== h * dpr) {
+            this.canvas.width = w * dpr;
+            this.canvas.height = h * dpr;
+        }
+        const ctx = this.ctx;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#D8E6F5';
+        ctx.fillRect(0, 0, w, h);
+
+        for (const poly of EU_VECTOR_POLYGONS) {
+            ctx.beginPath();
+            poly.pts.forEach(([la, lo], i) => {
+                const p = this.latLonToScreen(la, lo);
+                if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = poly.fill;
+            ctx.fill();
+            ctx.strokeStyle = poly.stroke;
+            ctx.lineWidth = poly.width;
+            ctx.stroke();
+        }
+
+        const b = this.getBounds();
+        ctx.strokeStyle = 'rgba(0, 51, 153, 0.16)';
+        ctx.lineWidth = 1;
+        const lonStep = this.zoom >= 7 ? 2 : 20;
+        const latStep = this.zoom >= 7 ? 1 : 10;
+        ctx.beginPath();
+        for (let lo = Math.floor(b.west / lonStep) * lonStep; lo <= b.east + lonStep; lo += lonStep) {
+            const p = this.latLonToScreen(0, lo); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, h);
+        }
+        for (let la = Math.floor(b.south / latStep) * latStep; la <= b.north + latStep; la += latStep) {
+            const p = this.latLonToScreen(la, 0); ctx.moveTo(0, p.y); ctx.lineTo(w, p.y);
+        }
+        ctx.stroke();
+
+        ctx.font = '700 11px Segoe UI, sans-serif';
+        ctx.fillStyle = 'rgba(0, 51, 153, 0.42)';
+        const lblLonStep = this.zoom >= 8 ? 2 : 20, lblLatStep = this.zoom >= 8 ? 1 : 10;
+        for (let lo = Math.floor(b.west / lblLonStep) * lblLonStep; lo <= b.east; lo += lblLonStep) {
+            for (let la = Math.floor(b.south / lblLatStep) * lblLatStep; la <= b.north; la += lblLatStep) {
+                const p = this.latLonToScreen(la + lblLatStep / 2, lo + lblLonStep / 2);
+                if (p.x > 0 && p.x < w && p.y > 0 && p.y < h) {
+                    const g = latLonToGrid(la + lblLatStep / 2, lo + lblLonStep / 2);
+                    ctx.fillText(this.zoom >= 8 ? g.slice(0, 4) : g.slice(0, 2), p.x - 12, p.y + 4);
+                }
+            }
+        }
+
+        ctx.font = '600 11px Segoe UI, sans-serif';
+        for (const [name, la, lo] of EU_CITIES) {
+            const p = this.latLonToScreen(la, lo);
+            if (p.x < -40 || p.x > w + 40 || p.y < -20 || p.y > h + 20) continue;
+            ctx.fillStyle = '#003399';
+            ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#1E3A6D';
+            ctx.fillText(name, p.x + 5, p.y + 3);
+        }
+    }
+
+    _renderFallbackRasterTiles() {
+        // Displays any locally imported {z}/{x}/{y}.png raster folder tiles when in fallback mode
+        const z = Math.min(this.zoom, 17);
+        const w = this.shell.clientWidth, h = this.shell.clientHeight;
+        const c = this.latLonToWorld(this.lat, this.lon, z);
+        const minX = Math.floor((c.x - w / 2) / 256), maxX = Math.floor((c.x + w / 2) / 256);
+        const minY = Math.floor((c.y - h / 2) / 256), maxY = Math.floor((c.y + h / 2) / 256);
+        const maxTile = Math.pow(2, z);
+        const needed = new Set();
+
+        for (let tx = minX; tx <= maxX; tx++) {
+            for (let ty = minY; ty <= maxY; ty++) {
+                if (ty < 0 || ty >= maxTile) continue;
+                const wx = ((tx % maxTile) + maxTile) % maxTile;
+                const key = `local/${z}/${wx}/${ty}`;
+                const domKey = `${key}@${tx}`;
+                needed.add(domKey);
+                const left = Math.round((w / 2) + (tx * 256 - c.x));
+                const top = Math.round((h / 2) + (ty * 256 - c.y));
+                let img = this.activeTileEls.get(domKey);
+                if (!img) {
+                    img = document.createElement('img');
+                    img.className = 'tile-img';
+                    img.alt = '';
+                    this.tilesEl.appendChild(img);
+                    this.activeTileEls.set(domKey, img);
+                    this._loadLocalRasterTile(img, key);
+                }
+                img.style.left = left + 'px';
+                img.style.top = top + 'px';
+            }
+        }
+        for (const [domKey, el] of this.activeTileEls.entries()) {
+            if (!needed.has(domKey)) { el.remove(); this.activeTileEls.delete(domKey); }
+        }
+    }
+
+    async _loadLocalRasterTile(img, key) {
+        if (this.tileUrlCache.has(key)) {
+            img.src = this.tileUrlCache.get(key);
+            img.classList.add('loaded');
+            return;
+        }
+        const cached = await DashboardDB.get('tiles', key);
+        if (cached?.blob) {
+            const url = URL.createObjectURL(cached.blob);
+            this.tileUrlCache.set(key, url);
+            img.src = url;
+            img.classList.add('loaded');
+        }
+    }
+
+    _renderFallbackMarkers() {
+        this.markersEl.innerHTML = '';
+        const w = this.shell.clientWidth, h = this.shell.clientHeight;
+        for (const m of this.markers) {
+            const p = this.latLonToScreen(m.lat, m.lon);
+            if (p.x < -40 || p.x > w + 40 || p.y < -40 || p.y > h + 40) continue;
+            const wrap = document.createElement('div');
+            wrap.className = 'pin-wrap' + (m.selected ? ' selected' : '');
+            wrap.style.left = (p.x + (m.dx || 0)) + 'px';
+            wrap.style.top = p.y + 'px';
+            wrap.innerHTML = `<div class="pin${m.selected ? ' sel' : ''}${m.unread ? ' unread-ring' : ''}" style="background:${m.color}">${esc(m.badge || '')}</div>`;
+            wrap.addEventListener('mouseenter', () => {
+                this.tooltipEl.innerHTML = m.tooltip;
+                this.tooltipEl.style.display = 'block';
+                this.tooltipEl.style.left = Math.min(w - 265, Math.max(8, p.x + (m.dx || 0) + 14)) + 'px';
+                this.tooltipEl.style.top = Math.max(8, p.y - 36) + 'px';
+            });
+            wrap.addEventListener('mouseleave', () => { this.tooltipEl.style.display = 'none'; });
+            wrap.addEventListener('click', e => {
+                e.stopPropagation();
+                this.tooltipEl.style.display = 'none';
+                m.onClick();
+            });
+            this.markersEl.appendChild(wrap);
+        }
+    }
+
+    _renderScaleBar() {
+        if (!this.scaleEl) return;
+        const z = (this.mlActive && this.mlMap) ? this.mlMap.getZoom() : this.zoom;
+        const mpp = 156543.03392 * Math.cos(this.lat * Math.PI / 180) / Math.pow(2, z);
+        const targetMeters = mpp * 100;
+        const steps = [1000000, 500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50];
+        const chosen = steps.find(s => s <= targetMeters) || 50;
+        this.scaleEl.style.width = Math.max(40, Math.min(180, Math.round(chosen / mpp))) + 'px';
+        this.scaleEl.textContent = chosen >= 1000 ? `${chosen / 1000} km` : `${chosen} m`;
+    }
+}
+
+
+
+/* ============================================================================
+   PART 3: INGESTION (JSON/MIME/XML/CSV), 7 TAB VIEWS, READER, EXPORT & WATCH
+   ============================================================================ */
+
+/* ── Comma-Safe Coordinate Validation & Maidenhead Grid (laxnortheast-eu-design-01) ── */
+function parseDecimalDegree(raw, axis) {
+    const str = String(raw ?? '').trim();
+    if (!str) return { empty: true, valid: true, value: null };
+    let s = str.replace(/[\u2212\u2013\u2014]/g, '-');
+    if (/['"′″]/.test(s) || /[+-]?\d+\s+\d+/.test(s) || /°\s*\d/.test(s)) return { empty: false, valid: false };
+    s = s.replace(/\s*°$/, '').trim();
+    if (/^(?:[NSEWO]\s*[+-]?\d+(?:[.,]\d+)?\s*°?|[+-]?\d+(?:[.,]\d+)?\s*°?\s*[NSEWO])$/i.test(s)) return { empty: false, valid: false };
+    const seps = s.match(/[.,]/g);
+    if (seps && seps.length > 1) return { empty: false, valid: false };
+    if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(s)) return { empty: false, valid: false };
+    const num = Number(s.replace(',', '.'));
+    const maxAbs = axis === 'lat' ? 90 : 180;
+    if (!Number.isFinite(num) || num < -maxAbs || num > maxAbs) return { empty: false, valid: false };
+    return { empty: false, valid: true, value: num, wasComma: s.includes(',') };
+}
+
+function parseDecimalNumber(raw) {
+    const s = String(raw ?? '').trim().replace(/[\u2212\u2013]/g, '-');
+    if (!s || (s.match(/[.,]/g) || []).length > 1) return null;
+    if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(s)) return null;
+    const n = Number(s.replace(',', '.'));
+    return Number.isFinite(n) ? n : null;
+}
+
+function latLonToGrid(lat, lon) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return '';
+    const adjLon = lon + 180, adjLat = lat + 90;
+    const A = 65, a = 97;
+    return String.fromCharCode(A + Math.min(17, Math.floor(adjLon / 20))) +
+           String.fromCharCode(A + Math.min(17, Math.floor(adjLat / 10))) +
+           Math.floor((adjLon % 20) / 2) + Math.floor(adjLat % 10) +
+           String.fromCharCode(a + Math.min(23, Math.floor(((adjLon % 20) % 2) * 12))) +
+           String.fromCharCode(a + Math.min(23, Math.floor((adjLat % 1) * 24)));
+}
+
+
+/* ── Strict Project Form Allowlist & Canonical Record Normalization ── */
+const PROJECT_FORM_IDS = {
+    'lagemeldung-fwdv100':  'lagemeldung',
+    'lagemeldung':          'lagemeldung',
+    'vierfach-vordruck':    'vierfach',
+    'vierfach':             'vierfach',
+    'wettermeldung-dwd':    'wetter',
+    'wettermeldung':        'wetter',
+    'wetter':               'wetter',
+    'ems98-report':         'ems98',
+    'ems-98':               'ems98',
+    'ems98':                'ems98',
+    'station-capabilities': 'station',
+    'stationskapazitaeten': 'station',
+    'station':              'station',
+    'bbk-checkliste':       'bbk',
+    'bbk-check-liste':      'bbk',
+    'bbk':                  'bbk'
+};
+const VALID_PROJECT_TABS = new Set(['lagemeldung', 'vierfach', 'wetter', 'ems98', 'station', 'bbk']);
+
+function detectTabType(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    if (obj._dashboardRecord && obj.raw) return detectTabType(obj.raw);
+
+    // 1. Strict form identifier check: if ANY form/template identifier or `form` block exists,
+    //    it MUST match this project's exact 6-form allowlist (rejects ICS-214, ICS-213, DYFI, LAXNORTHEAST, etc.).
+    const rawId = obj.form?.id ?? obj.form_id ?? obj.tab ?? obj.form_type ?? obj.formType ?? obj.form_name ?? obj.formName ?? obj.template ?? '';
+    const hasFormMeta = Boolean(
+        (obj.form && typeof obj.form === 'object') ||
+        String(rawId).trim() !== '' ||
+        obj.ics_form || obj.icsForm || obj.dashboard
+    );
+    if (hasFormMeta) {
+        const key = String(rawId).trim().toLowerCase();
+        return PROJECT_FORM_IDS[key] || null;
+    }
+
+    // 2. Reject objects carrying foreign ICS / DYFI / activity-log structures
+    if (
+        obj.activity_log !== undefined || obj.activityLog !== undefined ||
+        obj.activities !== undefined || obj.operational_period !== undefined ||
+        obj.operationalPeriod !== undefined || obj.resources_assigned !== undefined ||
+        obj.prepared_by !== undefined || obj.home_unit !== undefined ||
+        obj.dyfi !== undefined || obj.cdi !== undefined || obj.mmi !== undefined
+    ) {
+        return null;
+    }
+
+    // 3. Strict flat-record fallback ONLY for headerless legacy CSVs / Exercise 247 Lagemeldung exports
+    if (typeof obj.incident !== 'object' && obj.hazard !== undefined && obj.damage_area !== undefined &&
+        obj.power !== undefined && obj.telecom !== undefined && obj.water !== undefined && obj.roads !== undefined) {
+        return 'lagemeldung';
+    }
+    if (obj.priority !== undefined && obj.sender !== undefined && obj.recipient !== undefined &&
+        obj.msg_subject !== undefined && obj.confirmed !== undefined) {
+        return 'vierfach';
+    }
+    if (obj.damage_severity !== undefined && obj.phenomena !== undefined && obj.temperature_c !== undefined) {
+        return 'wetter';
+    }
+    if ((obj.ems98_numeric !== undefined || obj.ems98_roman !== undefined) && obj.damage_grade !== undefined) {
+        return 'ems98';
+    }
+    if (obj.readiness !== undefined && obj.station_type !== undefined &&
+        obj.power_source !== undefined && obj.liaison_mode !== undefined) {
+        return 'station';
+    }
+    if (obj.score_percent !== undefined && obj.total_checked !== undefined && obj.total_items !== undefined) {
+        return 'bbk';
+    }
+    return null;
+}
+
+function normalizeIso(raw) {
+    if (!raw) return '';
+    const s = String(raw).trim();
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) return s;
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) return s + 'Z';
+    const d = new Date(s);
+    return !isNaN(d) ? d.toISOString().replace(/\.\d{3}Z$/, 'Z') : s;
+}
+
+function stableId(tab, cs, ts, extra) {
+    const src = `${tab}|${cs}|${ts}|${extra || ''}`;
+    let h = 2166136261;
+    for (let i = 0; i < src.length; i++) { h ^= src.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return tab.slice(0, 3).toUpperCase() + '-' + (h >>> 0).toString(36).toUpperCase();
+}
+
+function normalizeRecord(rawObj, meta = {}) {
+    // Handle previously saved normalized dashboard records (verify strict project membership & backfill originator)
+    if (rawObj && rawObj._dashboardRecord && rawObj.tab && rawObj.id) {
+        if (!VALID_PROJECT_TABS.has(rawObj.tab)) return null;
+        if (rawObj.raw && !detectTabType(rawObj.raw)) return null;
+        const orig0 = rawObj.raw?.originator || {};
+        if (rawObj.originator_name === undefined) rawObj.originator_name = orig0.name || '';
+        if (rawObj.originator_phone === undefined) rawObj.originator_phone = orig0.phone || '';
+        if (rawObj.originator_time_local === undefined) rawObj.originator_time_local = orig0.timestamp_local || '';
+        if (rawObj.originator_tz_offset === undefined) rawObj.originator_tz_offset = orig0.timezone_offset || '';
+        if (rawObj.originator_tz_name === undefined) rawObj.originator_tz_name = orig0.timezone_name || '';
+        if (rawObj.incident_name === undefined) {
+            const rawBase = rawObj.raw || {};
+            const rawInc = rawBase.incident;
+            rawObj.incident_name = String(
+                rawBase.operator?.incident_name ?? rawObj.data?.incident_name ??
+                (rawInc && typeof rawInc === 'object' ? rawInc.name : (typeof rawInc === 'string' ? rawInc : '')) ?? ''
+            ).trim();
+        }
+        if (rawObj.tab === 'ems98' && rawObj.data) {
+            if (rawObj.data.event_id === undefined) rawObj.data.event_id = String(rawObj.raw?.event?.event_id || '').trim();
+            if (rawObj.data.event_source === undefined) rawObj.data.event_source = String(rawObj.raw?.event?.event_source || '').trim();
+        }
+        return rawObj;
+    }
+    const tab = detectTabType(rawObj);
+    if (!tab) return null;
+
+    const op = rawObj.operator || {};
+    const orig = rawObj.originator || {};
+    const callsign = String(op.callsign || rawObj.callsign || meta.from_addr || 'UNKNOWN').trim().toUpperCase().split('@')[0];
+    const reportTime = normalizeIso(op.timestamp_utc || rawObj.report_time_utc || rawObj.timestamp_utc || meta.sent_time_utc || new Date().toISOString());
+    const sentTime = normalizeIso(rawObj.sent_time_utc || meta.sent_time_utc || '');
+
+    const latRaw = op.latitude ?? rawObj.latitude;
+    const lonRaw = op.longitude ?? rawObj.longitude;
+    const latRes = parseDecimalDegree(latRaw, 'lat');
+    const lonRes = parseDecimalDegree(lonRaw, 'lon');
+    const hasCoords = !latRes.empty && latRes.valid && !lonRes.empty && lonRes.valid;
+    const coordWarning = (!latRes.empty || !lonRes.empty) && !hasCoords;
+    const lat = hasCoords ? latRes.value : null;
+    const lon = hasCoords ? lonRes.value : null;
+    const grid = op.grid_locator || rawObj.grid_locator || (hasCoords ? latLonToGrid(lat, lon) : '');
+
+    const msgId = String(rawObj.message_id || meta.message_id || '').trim();
+    const incidentName = String(
+        op.incident_name ?? rawObj.incident_name ??
+        (rawObj.incident && typeof rawObj.incident === 'object' ? rawObj.incident.name : (typeof rawObj.incident === 'string' ? rawObj.incident : '')) ?? ''
+    ).trim();
+    const rec = {
+        _dashboardRecord: true,
+        id: msgId || stableId(tab, callsign, reportTime, JSON.stringify(rawObj).slice(0, 120)),
+        message_id: msgId,
+        tab,
+        form_id: rawObj.form?.id || tab,
+        callsign,
+        operator_name: op.name || rawObj.operator_name || '',
+        incident_name: incidentName,
+        location: op.location || rawObj.location || '',
+        report_time_utc: reportTime,
+        sent_time_utc: sentTime,
+        originator_name: orig.name || rawObj.originator_name || '',
+        originator_phone: orig.phone || rawObj.originator_phone || '',
+        originator_time_local: orig.timestamp_local || rawObj.originator_time_local || '',
+        originator_tz_offset: orig.timezone_offset || rawObj.originator_tz_offset || '',
+        originator_tz_name: orig.timezone_name || rawObj.originator_tz_name || '',
+        latitude: lat,
+        longitude: lon,
+        grid_locator: grid,
+        coord_warning: coordWarning,
+        transport_mode: rawObj.transport_mode || meta.transport_mode || '',
+        subject: rawObj.subject || meta.subject || '',
+        triage: rawObj.triage || 'unread',
+        op_note: rawObj.op_note || rawObj.notes || '',
+        data: {},
+        raw: rawObj
+    };
+
+    if (tab === 'lagemeldung') {
+        const inc = rawObj.incident || {};
+        const inf = rawObj.infrastructure || {};
+        const sit = rawObj.situation || {};
+        rec.data = {
+            incident_name: incidentName,
+            report_type: inc.report_type || rawObj.report_type || 'erstmeldung',
+            damage_area: inc.damage_area ?? rawObj.damage_area ?? '',
+            hazard: String(inc.hazard || rawObj.hazard || 'other').toLowerCase(),
+            power: String(inf.power || rawObj.power || 'unknown').toLowerCase(),
+            telecom: String(inf.telecom || rawObj.telecom || 'unknown').toLowerCase(),
+            water: String(inf.water || rawObj.water || 'unknown').toLowerCase(),
+            roads: String(inf.roads || rawObj.roads || 'unknown').toLowerCase(),
+            affected_persons: sit.affected_persons ?? rawObj.affected_persons ?? '',
+            description: sit.description ?? rawObj.description ?? '',
+            actions_taken: sit.actions_taken ?? rawObj.actions_taken ?? '',
+            support_needed: sit.support_needed ?? rawObj.support_needed ?? ''
+        };
+    } else if (tab === 'vierfach') {
+        const rt = rawObj.routing || {};
+        const ms = rawObj.message || {};
+        const ak = rawObj.acknowledgment || {};
+        rec.data = {
+            message_number: rt.message_number ?? rawObj.message_number ?? '',
+            channel: rt.channel || rawObj.channel || '',
+            priority: String(rt.priority || rawObj.priority || 'einfach').toLowerCase(),
+            sender: rt.sender ?? rawObj.sender ?? '',
+            recipient: rt.recipient ?? rawObj.recipient ?? '',
+            info_to: rt.info_to ?? rawObj.info_to ?? '',
+            msg_type: ms.type || rawObj.msg_type || 'meldung',
+            msg_subject: ms.subject ?? rawObj.msg_subject ?? '',
+            body: ms.body ?? rawObj.body ?? '',
+            drafted_by: ms.drafted_by ?? rawObj.drafted_by ?? '',
+            released_by: ms.released_by ?? rawObj.released_by ?? '',
+            rx_time_utc: ak.rx_time_utc ?? rawObj.rx_time_utc ?? '',
+            tx_time_utc: ak.tx_time_utc ?? rawObj.tx_time_utc ?? '',
+            counter_station: ak.counter_station ?? rawObj.counter_station ?? '',
+            confirmed: Boolean(ak.confirmed === true || String(ak.confirmed ?? rawObj.confirmed).toLowerCase() === 'true')
+        };
+    } else if (tab === 'wetter') {
+        const mt = rawObj.metrics || {};
+        const im = rawObj.impact || {};
+        const phenRaw = rawObj.phenomena;
+        const phen = Array.isArray(phenRaw) ? phenRaw : (typeof phenRaw === 'string' && phenRaw ? phenRaw.split(/[|,]/).map(s => s.trim()).filter(Boolean) : []);
+        rec.data = {
+            phenomena: phen,
+            temperature_c: parseDecimalNumber(mt.temperature_c ?? rawObj.temperature_c),
+            pressure_hpa: parseDecimalNumber(mt.pressure_hpa ?? rawObj.pressure_hpa),
+            wind_speed_kmh: parseDecimalNumber(mt.wind_speed_kmh ?? rawObj.wind_speed_kmh),
+            wind_direction: mt.wind_direction ?? rawObj.wind_direction ?? '',
+            precipitation_mm: parseDecimalNumber(mt.precipitation_mm ?? rawObj.precipitation_mm),
+            hail_diameter_mm: parseDecimalNumber(mt.hail_diameter_mm ?? rawObj.hail_diameter_mm),
+            snow_depth_cm: parseDecimalNumber(mt.snow_depth_cm ?? rawObj.snow_depth_cm),
+            visibility_m: parseDecimalNumber(mt.visibility_m ?? rawObj.visibility_m),
+            damage_severity: String(im.damage_severity || rawObj.damage_severity || 'none').toLowerCase(),
+            description: im.description ?? rawObj.description ?? ''
+        };
+    } else if (tab === 'ems98') {
+        const ev = rawObj.event || {};
+        const mo = rawObj.macroseismic_observations || {};
+        const vl = rawObj.evaluation || {};
+        const num = parseInt(vl.ems98_numeric ?? rawObj.ems98_numeric ?? mo.felt_level ?? '1', 10) || 1;
+        const romans = ['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+        rec.data = {
+            event_id: String(ev.event_id ?? rawObj.event_id ?? '').trim(),
+            event_source: String(ev.event_source ?? rawObj.event_source ?? '').trim(),
+            earthquake_time_utc: ev.earthquake_time_utc ?? rawObj.earthquake_time_utc ?? '',
+            earthquake_time_local: ev.earthquake_time_local ?? rawObj.earthquake_time_local ?? '',
+            observer_situation: ev.observer_situation ?? rawObj.observer_situation ?? '',
+            floor_level: ev.floor_level ?? rawObj.floor_level ?? '',
+            felt_level: parseInt(mo.felt_level ?? rawObj.felt_level ?? '1', 10) || 1,
+            vulnerability_class: mo.vulnerability_class || rawObj.vulnerability_class || 'C',
+            damage_grade: parseInt(mo.damage_grade ?? rawObj.damage_grade ?? '0', 10) || 0,
+            object_effects: Array.isArray(mo.object_effects) ? mo.object_effects : [],
+            notes: mo.notes ?? rawObj.notes ?? '',
+            ems98_numeric: Math.max(1, Math.min(12, num)),
+            ems98_roman: vl.ems98_roman || rawObj.ems98_roman || romans[Math.max(1, Math.min(12, num))]
+        };
+    } else if (tab === 'station') {
+        const sp = rawObj.station_profile || {};
+        const cp = rawObj.capabilities || {};
+        const al = rawObj.agency_liaison || {};
+        const st = rawObj.staffing || {};
+        const arr = v => Array.isArray(v) ? v : (typeof v === 'string' && v ? v.split(/[|,]/).map(s => s.trim()).filter(Boolean) : []);
+        rec.data = {
+            station_type: sp.station_type || rawObj.station_type || 'home',
+            readiness: String(sp.readiness || rawObj.readiness || 'qrv').toLowerCase(),
+            power_source: sp.power_source || rawObj.power_source || 'battery',
+            autonomy_hours: parseDecimalNumber(sp.autonomy_hours ?? rawObj.autonomy_hours),
+            battery_capacity_wh: parseDecimalNumber(sp.battery_capacity_wh ?? rawObj.battery_capacity_wh),
+            local_modes: arr(cp.local_modes ?? rawObj.local_modes),
+            regional_modes: arr(cp.regional_modes ?? rawObj.regional_modes),
+            working_frequencies: cp.working_frequencies ?? rawObj.working_frequencies ?? '',
+            organizations: Array.from(new Set(arr(al.organizations ?? rawObj.organizations).map(normalizeStationOrg))),
+            liaison_mode: al.liaison_mode || rawObj.liaison_mode || 'none',
+            partner_names: al.partner_names ?? rawObj.partner_names ?? '',
+            operator_count: st.operator_count ?? rawObj.operator_count ?? '1',
+            notes: st.notes ?? rawObj.notes ?? ''
+        };
+    } else if (tab === 'bbk') {
+        const sm = rawObj.summary || {};
+        const resp = rawObj.responses || {};
+        const keys = Object.keys(resp);
+        const total = parseInt(sm.total_items ?? rawObj.total_items ?? (keys.length || 72), 10);
+        const checked = parseInt(sm.total_checked ?? rawObj.total_checked ?? keys.filter(k => resp[k] === true).length, 10);
+        const pct = parseInt(sm.score_percent ?? rawObj.score_percent ?? (total ? Math.round((checked / total) * 100) : 0), 10);
+        rec.data = { total_items: total, total_checked: checked, score_percent: pct, responses: resp };
+    }
+    return rec;
+}
+
+/* ── Application State ── */
+const TAB_ORDER = ['overview', 'lagemeldung', 'vierfach', 'wetter', 'ems98', 'station', 'bbk'];
+let RECORDS = [];
+let activeTab = 'overview';
+let selectedId = null;
+let searchQuery = '';
+let triageFilter = 'all';
+let timeFilter = '7d';        // 'all' | '24h' | '7d' | '30d' | 'range'
+let incidentFilter = 'all';   // 'all' | '__none__' | exact incident_name
+let eventIdFilter = 'all';    // 'all' | '__none__' | exact ems98 event_id
+let rangeStartMs = null;
+let rangeEndMs = null;
+let timeDisplayMode = 'utc';  // 'utc' | 'local'
+let readerRecordId = null;
+let lastSyncDate = null;
+let activeCategories = new Set();
+const KRITIS_DOMAINS = [
+    { key: 'power',   icon: '⚡', de: 'Strom',   en: 'Power' },
+    { key: 'telecom', icon: '📶', de: 'Telekom', en: 'Telecom' },
+    { key: 'water',   icon: '💧', de: 'Wasser',  en: 'Water' },
+    { key: 'roads',   icon: '🛣', de: 'Wege',    en: 'Roads' }
+];
+const KRITIS_STATES = [
+    { key: 'out',      de: 'Ausgefallen', en: 'Outage',   shortDe: 'Ausfall', shortEn: 'Out',   color: '#DC2626', rank: 3 },
+    { key: 'degraded', de: 'Gestört',     en: 'Degraded', shortDe: 'Gestört', shortEn: 'Degr.', color: '#D97706', rank: 2 },
+    { key: 'ok',       de: 'Normal',      en: 'Normal',   shortDe: 'Normal',  shortEn: 'OK',    color: '#166534', rank: 1 },
+    { key: 'unknown',  de: 'Unbekannt',   en: 'Unknown',  shortDe: 'Unbek.',  shortEn: 'Unk.',  color: '#64748B', rank: 0 }
+];
+const KRITIS_STATE_MAP = Object.fromEntries(KRITIS_STATES.map(s => [s.key, s]));
+const kritisFilter = { power: new Set(), telecom: new Set(), water: new Set(), roads: new Set() };
+let kritisLogic = 'and';              // 'and' | 'or'
+let lagemeldungColorMode = 'hazard';  // 'hazard' | 'kritis'
+let activeKritisPreset = '';
+let sortState = { key: 'report_time_utc', dir: 'desc' };
+let mapEngine = null;
+let watchDirHandle = null;
+let watchTimer = null;
+const watchedFileMtimes = new Map();
+
+/* ── Tab Category Metadata (Colorblind-Safe Okabe-Ito + EU Palette) ── */
+const TAB_CATEGORIES = {
+    overview: {
+        lagemeldung: { de: 'Lagemeldung', en: 'SitRep', color: '#003399' },
+        vierfach:    { de: 'Vierfach-Vordruck', en: 'Tactical Msg', color: '#D55E00' },
+        wetter:      { de: 'Wettermeldung', en: 'Weather', color: '#0072B2' },
+        ems98:       { de: 'EMS-98 Erdbeben', en: 'EMS-98 Quake', color: '#991B1B' },
+        station:     { de: 'Stationskapazitäten', en: 'Station Cap.', color: '#009E73' },
+        bbk:         { de: 'BBK Checkliste', en: 'BBK Checklist', color: '#854D0E' }
+    },
+    lagemeldung: {
+        blackout: { de: 'Stromausfall / Blackout', en: 'Blackout / Power', color: '#5E3C99' },
+        storm:    { de: 'Unwetter / Hochwasser', en: 'Storm / Flood', color: '#0072B2' },
+        quake:    { de: 'Erdbeben / Gebäude', en: 'Earthquake', color: '#991B1B' },
+        fire:     { de: 'Großbrand / Feuer', en: 'Major Fire', color: '#D55E00' },
+        cbrn:     { de: 'Gefahrstoff / CBRN', en: 'HazMat / CBRN', color: '#009E73' },
+        other:    { de: 'Sonstiges', en: 'Other', color: '#64748B' }
+    },
+    vierfach: {
+        blitz:   { de: 'Staatsnot / Blitz', en: 'Flash / Emergency', color: '#B91C1C' },
+        sofort:  { de: 'Sofort / Dringend', en: 'Immediate / Urgent', color: '#D97706' },
+        einfach: { de: 'Einfach / Routine', en: 'Routine', color: '#003399' }
+    },
+    wetter: {
+        severe:   { de: 'Schwere Schäden', en: 'Severe Damage', color: '#B91C1C' },
+        moderate: { de: 'Mäßige Schäden', en: 'Moderate Damage', color: '#D55E00' },
+        minor:    { de: 'Geringe Schäden', en: 'Minor Damage', color: '#B45309' },
+        none:     { de: 'Keine Schäden', en: 'No Damage', color: '#0072B2' }
+    },
+    ems98: {
+        extreme: { de: 'EMS X–XII (Zerstörend)', en: 'EMS X–XII (Devastating)', color: '#7F1D1D' },
+        heavy:   { de: 'EMS VIII–IX (Schwer)', en: 'EMS VIII–IX (Heavy)', color: '#DC2626' },
+        damage:  { de: 'EMS VI–VII (Schäden)', en: 'EMS VI–VII (Damaging)', color: '#D97706' },
+        felt:    { de: 'EMS IV–V (Deutlich)', en: 'EMS IV–V (Strong/Obs.)', color: '#0072B2' },
+        weak:    { de: 'EMS I–III (Schwach)', en: 'EMS I–III (Weak/Not felt)', color: '#166534' }
+    },
+    station: {
+        qrv:         { de: 'Sofort QRV', en: 'Immediately QRV', color: '#166534' },
+        conditional: { de: 'Bedingt QRV', en: 'Conditionally QRV', color: '#D97706' },
+        swl:         { de: 'Nur Empfang (SWL)', en: 'Monitor Only (SWL)', color: '#0072B2' },
+        unavailable: { de: 'Nicht verfügbar', en: 'Unavailable', color: '#64748B' }
+    },
+    bbk: {
+        hi:  { de: 'Sehr gut (≥90%)', en: 'Well Prepared (≥90%)', color: '#166534' },
+        mid: { de: 'Guter Weg (50–89%)', en: 'Good Progress (50–89%)', color: '#0072B2' },
+        low: { de: 'Anfang (10–49%)', en: 'Getting Started (10–49%)', color: '#D97706' },
+        min: { de: 'Kritisch (<10%)', en: 'Critical (<10%)', color: '#B91C1C' }
+    }
+};
+
+/* ── Station Agency Liaison Metadata (matches stationskapazitaeten.html) ── */
+const STATION_ORGS = {
+    // Behörden & Einsatzorganisationen (BOS)
+    fire:             { group: 'bos', de: 'Feuerwehr', en: 'Fire Department' },
+    police:           { group: 'bos', de: 'Polizei', en: 'Law Enforcement / Police' },
+    ems:              { group: 'bos', de: 'Rettungsdienst (DRK, ÖRK, ASB, JUH,...)', en: 'Emergency Medical Services / EMS (DRK, ÖRK, ASB, JUH,...)' },
+    thw_civil_prot:   { group: 'bos', de: 'THW / Katastrophenschutz-Einheit', en: 'Civil Protection / Technical Relief (THW / CERT)' },
+    eoc_municipality: { group: 'bos', de: 'Leitstelle / Krisenstab / Kommune (EOC)', en: 'Emergency Operations Center (EOC) / Municipality' },
+    // Hilfsorganisationen, Gesundheit & Zivilgesellschaft
+    hospital:         { group: 'ngo', de: 'Krankenhaus / Klinik / Pflegeeinrichtung', en: 'Hospital / Clinic / Care Facility' },
+    ngo_welfare:      { group: 'ngo', de: 'Sonstige NGO / Wohlfahrtsverband', en: 'Other NGO / Welfare Organization' },
+    neighborhood:     { group: 'ngo', de: 'Nachbarschaftshilfe / Bürger-Notfalltreffpunkt', en: 'Neighborhood Aid / Community Emergency Hub' },
+    kritis_utilities: { group: 'ngo', de: 'Kritische Infrastruktur / Versorger (Strom, Wasser)', en: 'Critical Infrastructure / Utilities (Power, Water)' }
+};
+const BOS_ORG_CODES = new Set(Object.keys(STATION_ORGS).filter(k => STATION_ORGS[k].group === 'bos'));
+
+function normalizeStationOrg(code) {
+    const c = String(code || '').trim();
+    return c === 'red_cross_ems' ? 'ems' : c;
+}
+
+function formatStationOrg(code) {
+    const norm = normalizeStationOrg(code);
+    const meta = STATION_ORGS[norm];
+    return meta ? (meta[currentLang()] || meta.de) : norm;
+}
+
+function formatStationOrgs(list) {
+    return Array.from(new Set((list || []).map(normalizeStationOrg).filter(Boolean))).map(formatStationOrg);
+}
+
+function getRecordCategory(r, tab = activeTab) {
+    if (tab === 'overview') return r.tab;
+    if (tab === 'lagemeldung') return TAB_CATEGORIES.lagemeldung[r.data.hazard] ? r.data.hazard : 'other';
+    if (tab === 'vierfach') return TAB_CATEGORIES.vierfach[r.data.priority] ? r.data.priority : 'einfach';
+    if (tab === 'wetter') return TAB_CATEGORIES.wetter[r.data.damage_severity] ? r.data.damage_severity : 'none';
+    if (tab === 'ems98') {
+        const n = r.data.ems98_numeric || 1;
+        if (n >= 10) return 'extreme';
+        if (n >= 8) return 'heavy';
+        if (n >= 6) return 'damage';
+        if (n >= 4) return 'felt';
+        return 'weak';
+    }
+    if (tab === 'station') return TAB_CATEGORIES.station[r.data.readiness] ? r.data.readiness : 'qrv';
+    if (tab === 'bbk') {
+        const p = r.data.score_percent || 0;
+        if (p >= 90) return 'hi';
+        if (p >= 50) return 'mid';
+        if (p >= 10) return 'low';
+        return 'min';
+    }
+    return 'other';
+}
+
+function catInfo(tab, key) {
+    const map = TAB_CATEGORIES[tab] || {};
+    const entry = map[key] || { de: key, en: key, color: '#475569' };
+    return { label: entry[currentLang()] || entry.de, color: entry.color };
+}
+
+function getBrowserTzOffsetStr(date = new Date()) {
+    const offMin = -date.getTimezoneOffset();
+    const sign = offMin >= 0 ? '+' : '-';
+    const abs = Math.abs(offMin);
+    const pad = n => String(n).padStart(2, '0');
+    return `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+}
+
+function getBrowserTzShort(date = new Date()) {
+    const offMin = -date.getTimezoneOffset();
+    const sign = offMin >= 0 ? '+' : '-';
+    const abs = Math.abs(offMin);
+    const h = Math.floor(abs / 60), m = abs % 60;
+    return m ? `UTC${sign}${h}:${String(m).padStart(2, '0')}` : `UTC${sign}${h}`;
+}
+
+function dateToInputValue(date, mode = timeDisplayMode) {
+    if (!(date instanceof Date) || isNaN(date)) return '';
+    const pad = n => String(n).padStart(2, '0');
+    if (mode === 'utc') {
+        return `${date.getUTCFullYear()}-${pad(date.getUTCMonth()+1)}-${pad(date.getUTCDate())}T${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
+    }
+    return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function inputValueToMs(valStr, mode = timeDisplayMode) {
+    const s = String(valStr || '').trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!m) return null;
+    const [, y, mo, d, h, mi] = m.map(Number);
+    return mode === 'utc'
+        ? Date.UTC(y, mo - 1, d, h, mi, 0, 0)
+        : new Date(y, mo - 1, d, h, mi, 0, 0).getTime();
+}
+
+function fmtUtcShort(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d)) return esc(iso);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}Z`;
+}
+
+function fmtLocalShort(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d)) return esc(iso);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())} (${getBrowserTzShort(d)})`;
+}
+
+function fmtDisplayTime(iso) {
+    return timeDisplayMode === 'local' ? fmtLocalShort(iso) : fmtUtcShort(iso);
+}
+
+function fmtOriginatorLocal(isoLocal, tzOffsetFallback = '') {
+    if (!isoLocal) return '—';
+    const s = String(isoLocal).trim();
+    const m = s.match(/^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})(?::\d{2})?\s*([+-]\d{2}:?\d{2}|Z)?/i);
+    if (m) {
+        const off = m[3] || tzOffsetFallback || '';
+        const offLbl = off ? (off.toUpperCase() === 'Z' ? ' UTC' : ` (UTC${off})`) : '';
+        return `${m[1]} ${m[2]}${offLbl}`;
+    }
+    return esc(s);
+}
+
+function computeTimeQualityCheck(origLocalIso, radioUtcIso) {
+    if (!origLocalIso || !radioUtcIso) return null;
+    const dOrig = new Date(origLocalIso);
+    const dRadio = new Date(radioUtcIso);
+    if (isNaN(dOrig) || isNaN(dRadio)) return null;
+    const diffMin = Math.round((dRadio.getTime() - dOrig.getTime()) / 60000);
+    const absMin = Math.abs(diffMin);
+    const sign = diffMin >= 0 ? '+' : '−';
+    const fmtDiff = absMin >= 60
+        ? `${sign}${Math.floor(absMin / 60)}h ${absMin % 60}m`
+        : `${sign}${absMin} min`;
+    const ok = diffMin >= -5 && diffMin <= 180;
+    return { diffMin, ok, fmtDiff };
+}
+
+function updateTimezoneSwitchUi() {
+    document.querySelectorAll('[data-tz]').forEach(b => {
+        b.classList.toggle('tz-active', b.dataset.tz === timeDisplayMode);
+    });
+    const locBtn = document.getElementById('btn-tz-local');
+    if (locBtn) locBtn.textContent = `${T('tz_local_lbl')} (${getBrowserTzShort()})`;
+    const badge = document.getElementById('range-tz-badge');
+    if (badge) badge.textContent = timeDisplayMode === 'utc' ? 'UTC' : `${T('tz_local_lbl').replace(/^[^\s]+\s*/, '')} (${getBrowserTzShort()})`;
+    updateSyncPillDisplay();
+}
+
+function setTimeDisplayMode(mode) {
+    timeDisplayMode = mode === 'local' ? 'local' : 'utc';
+    try { localStorage.setItem('notfunk_tz_mode', timeDisplayMode); } catch (e) {}
+    const startEl = document.getElementById('filter-range-start');
+    const endEl = document.getElementById('filter-range-end');
+    if (startEl && rangeStartMs !== null) startEl.value = dateToInputValue(new Date(rangeStartMs), timeDisplayMode);
+    if (endEl && rangeEndMs !== null) endEl.value = dateToInputValue(new Date(rangeEndMs), timeDisplayMode);
+    updateTimezoneSwitchUi();
+    renderAll(false);
+    if (readerRecordId && document.getElementById('reader-drawer')?.classList.contains('open')) {
+        openReader(readerRecordId);
+    }
+}
+
+function setTimeFilter(mode) {
+    timeFilter = mode;
+    document.querySelectorAll('[data-time]').forEach(b => b.classList.toggle('active', b.dataset.time === mode));
+    const row = document.getElementById('range-picker-row');
+    if (row) row.classList.toggle('open', mode === 'range');
+    if (mode === 'range') {
+        const startEl = document.getElementById('filter-range-start');
+        const endEl = document.getElementById('filter-range-end');
+        if (startEl && !startEl.value && endEl && !endEl.value) {
+            const now = new Date();
+            let minMs = now.getTime() - 24 * 3600 * 1000;
+            const validTimes = RECORDS.map(r => Date.parse(r.report_time_utc || '')).filter(t => !isNaN(t));
+            if (validTimes.length) minMs = Math.min(...validTimes);
+            rangeStartMs = minMs;
+            rangeEndMs = now.getTime();
+            startEl.value = dateToInputValue(new Date(rangeStartMs), timeDisplayMode);
+            endEl.value = dateToInputValue(now, timeDisplayMode);
+        }
+    }
+    renderAll(false);
+}
+
+function onRangeInputChange() {
+    const sVal = document.getElementById('filter-range-start')?.value || '';
+    const eVal = document.getElementById('filter-range-end')?.value || '';
+    rangeStartMs = sVal ? inputValueToMs(sVal, timeDisplayMode) : null;
+    rangeEndMs = eVal ? inputValueToMs(eVal, timeDisplayMode) : null;
+    if (timeFilter !== 'range') setTimeFilter('range');
+    else renderAll(false);
+}
+
+function setRangeEndNow() {
+    const now = new Date();
+    rangeEndMs = now.getTime();
+    const endEl = document.getElementById('filter-range-end');
+    if (endEl) endEl.value = dateToInputValue(now, timeDisplayMode);
+    renderAll(false);
+}
+
+function clearRangeInputs() {
+    rangeStartMs = null;
+    rangeEndMs = null;
+    const s = document.getElementById('filter-range-start');
+    const e = document.getElementById('filter-range-end');
+    if (s) s.value = '';
+    if (e) e.value = '';
+    setTimeFilter('7d');
+}
+
+function passesTimeFilter(r) {
+    if (timeFilter === 'all') return true;
+    const ms = Date.parse(r.report_time_utc || r.sent_time_utc || r.originator_time_local || '');
+    if (isNaN(ms)) return false;
+    const nowMs = Date.now();
+    if (timeFilter === '24h') return ms >= nowMs - 24 * 3600 * 1000;
+    if (timeFilter === '7d')  return ms >= nowMs - 7 * 24 * 3600 * 1000;
+    if (timeFilter === '30d') return ms >= nowMs - 30 * 24 * 3600 * 1000;
+    if (timeFilter === 'range') {
+        if (rangeStartMs !== null && ms < rangeStartMs) return false;
+        if (rangeEndMs !== null && ms > rangeEndMs + 59999) return false;
+        return true;
+    }
+    return true;
+}
+
+function passesIncidentFilter(r) {
+    if (incidentFilter === 'all') return true;
+    if (incidentFilter === '__none__') return !r.incident_name;
+    return r.incident_name === incidentFilter;
+}
+
+function passesEventIdFilter(r, tab = activeTab) {
+    if (tab !== 'ems98' || eventIdFilter === 'all') return true;
+    const evId = (r.data && r.data.event_id) || '';
+    if (eventIdFilter === '__none__') return !evId;
+    return evId === eventIdFilter;
+}
+
+function setIncidentFilter(val) {
+    incidentFilter = val || 'all';
+    renderAll(true);
+}
+
+function setEventIdFilter(val) {
+    eventIdFilter = val || 'all';
+    renderAll(true);
+}
+
+function buildSeismicEventUrl(eventId, source) {
+    const id = String(eventId || '').trim();
+    if (!id) return null;
+    const src = String(source || '').toLowerCase();
+    if (src === 'geofon' || (!src && /^gfz\d{4}[a-z0-9]+$/i.test(id))) {
+        return 'https://geofon.gfz.de/eqinfo/event.php?id=' + encodeURIComponent(id);
+    }
+    if (src === 'emsc' || (!src && /^\d{8}_\d+$/.test(id))) {
+        return 'https://www.seismicportal.eu/eventdetails.html?unid=' + encodeURIComponent(id);
+    }
+    if (src === 'usgs' || (!src && /^(?:us|ci|nc|ak|hv|nn|pr|tx|uu|uw)[a-z0-9]{6,}$/i.test(id))) {
+        return 'https://earthquake.usgs.gov/earthquakes/eventpage/' + encodeURIComponent(id);
+    }
+    return null;
+}
+
+function renderIncidentAndEventFilters() {
+    const incSel = document.getElementById('filter-incident');
+    if (incSel) {
+        const timeRecs = RECORDS.filter(passesTimeFilter);
+        const counts = new Map();
+        let emptyCount = 0;
+        for (const r of timeRecs) {
+            if (r.incident_name) counts.set(r.incident_name, (counts.get(r.incident_name) || 0) + 1);
+            else emptyCount++;
+        }
+        if (RECORDS.length === 0) incidentFilter = 'all';
+        const names = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b));
+        if (incidentFilter !== 'all' && incidentFilter !== '__none__' && !counts.has(incidentFilter)) {
+            names.push(incidentFilter);
+        }
+        const opts = [`<option value="all">${esc(T('flt_all_incidents'))} (${timeRecs.length})</option>`];
+        for (const n of names) {
+            opts.push(`<option value="${esc(n)}">${esc(n)} (${counts.get(n) || 0})</option>`);
+        }
+        if (emptyCount > 0 || incidentFilter === '__none__') {
+            opts.push(`<option value="__none__">${esc(T('flt_no_incident'))} (${emptyCount})</option>`);
+        }
+        incSel.innerHTML = opts.join('');
+        incSel.value = incidentFilter;
+        incSel.classList.toggle('filter-active', incidentFilter !== 'all');
+    }
+
+    const evGroup = document.getElementById('event-id-filter-group');
+    const evSel = document.getElementById('filter-event-id');
+    if (evGroup && evSel) {
+        const showEv = activeTab === 'ems98';
+        evGroup.style.display = showEv ? 'flex' : 'none';
+        if (showEv) {
+            const emsRecs = RECORDS.filter(r => r.tab === 'ems98' && passesTimeFilter(r) && passesIncidentFilter(r));
+            const counts = new Map();
+            let emptyCount = 0;
+            for (const r of emsRecs) {
+                const id = (r.data && r.data.event_id) || '';
+                if (id) counts.set(id, (counts.get(id) || 0) + 1);
+                else emptyCount++;
+            }
+            if (RECORDS.length === 0) eventIdFilter = 'all';
+            const ids = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b));
+            if (eventIdFilter !== 'all' && eventIdFilter !== '__none__' && !counts.has(eventIdFilter)) {
+                ids.push(eventIdFilter);
+            }
+            const opts = [`<option value="all">${esc(T('flt_all_event_ids'))} (${emsRecs.length})</option>`];
+            for (const id of ids) {
+                opts.push(`<option value="${esc(id)}">${esc(id)} (${counts.get(id) || 0})</option>`);
+            }
+            if (emptyCount > 0 || eventIdFilter === '__none__') {
+                opts.push(`<option value="__none__">${esc(T('flt_no_event_id'))} (${emptyCount})</option>`);
+            }
+            evSel.innerHTML = opts.join('');
+            evSel.value = eventIdFilter;
+            evSel.classList.toggle('filter-active', eventIdFilter !== 'all');
+        }
+    }
+}
+
+function normalizeKritisState(val) {
+    const v = String(val || 'unknown').toLowerCase();
+    return KRITIS_STATE_MAP[v] ? v : 'unknown';
+}
+
+function hasActiveKritisFilter() {
+    return KRITIS_DOMAINS.some(d => kritisFilter[d.key].size > 0);
+}
+
+function passesKritisFilter(r) {
+    if (r.tab !== 'lagemeldung') return true;
+    const activeDomains = KRITIS_DOMAINS.filter(d => kritisFilter[d.key].size > 0);
+    if (!activeDomains.length) return true;
+    const check = d => kritisFilter[d.key].has(normalizeKritisState(r.data?.[d.key]));
+    return kritisLogic === 'or' ? activeDomains.some(check) : activeDomains.every(check);
+}
+
+function getKritisSeverityForRecord(r) {
+    const activeDomains = KRITIS_DOMAINS.filter(d => kritisFilter[d.key].size > 0);
+    const domains = activeDomains.length ? activeDomains : KRITIS_DOMAINS;
+    let worst = KRITIS_STATE_MAP.unknown;
+    for (const d of domains) {
+        const st = KRITIS_STATE_MAP[normalizeKritisState(r.data?.[d.key])];
+        if (st.rank > worst.rank) worst = st;
+    }
+    return worst;
+}
+
+function toggleKritisState(domain, state) {
+    activeKritisPreset = '';
+    if (!kritisFilter[domain]) return;
+    if (kritisFilter[domain].has(state)) kritisFilter[domain].delete(state);
+    else kritisFilter[domain].add(state);
+    renderAll(false);
+}
+
+function clearKritisDomain(domain) {
+    activeKritisPreset = '';
+    if (kritisFilter[domain]) kritisFilter[domain].clear();
+    renderAll(false);
+}
+
+function setKritisLogic(mode) {
+    activeKritisPreset = '';
+    kritisLogic = mode === 'or' ? 'or' : 'and';
+    renderAll(false);
+}
+
+function setLagemeldungColorMode(mode) {
+    lagemeldungColorMode = mode === 'kritis' ? 'kritis' : 'hazard';
+    renderAll(false);
+}
+
+function resetKritisFilter(shouldRender = true) {
+    activeKritisPreset = '';
+    KRITIS_DOMAINS.forEach(d => kritisFilter[d.key].clear());
+    kritisLogic = 'and';
+    if (shouldRender) renderAll(false);
+}
+
+function applyKritisPreset(preset) {
+    if (activeKritisPreset === preset) {
+        resetKritisFilter(true);
+        return;
+    }
+    KRITIS_DOMAINS.forEach(d => kritisFilter[d.key].clear());
+    if (preset === 'any_out') {
+        kritisLogic = 'or';
+        KRITIS_DOMAINS.forEach(d => kritisFilter[d.key].add('out'));
+    } else if (preset === 'any_issue') {
+        kritisLogic = 'or';
+        KRITIS_DOMAINS.forEach(d => { kritisFilter[d.key].add('out'); kritisFilter[d.key].add('degraded'); });
+    } else if (preset === 'power_telecom') {
+        kritisLogic = 'and';
+        kritisFilter.power.add('out');
+        kritisFilter.telecom.add('out');
+    } else if (preset === 'all_ok') {
+        kritisLogic = 'and';
+        KRITIS_DOMAINS.forEach(d => kritisFilter[d.key].add('ok'));
+    }
+    activeKritisPreset = preset;
+    renderAll(false);
+}
+
+function toggleKpiKritisFilter(kind) {
+    if (kind === 'all') {
+        resetKritisFilter(true);
+        return;
+    }
+    const targetStates = kind === 'telecom' ? ['out', 'degraded'] : ['out'];
+    const isExactMatch = KRITIS_DOMAINS.every(d => {
+        if (d.key !== kind) return kritisFilter[d.key].size === 0;
+        return kritisFilter[d.key].size === targetStates.length && targetStates.every(s => kritisFilter[d.key].has(s));
+    });
+    activeKritisPreset = '';
+    KRITIS_DOMAINS.forEach(d => kritisFilter[d.key].clear());
+    kritisLogic = 'and';
+    if (!isExactMatch) targetStates.forEach(s => kritisFilter[kind].add(s));
+    renderAll(false);
+}
+
+function renderKritisFilterBar(tabRecs) {
+    const bar = document.getElementById('kritis-filter-bar');
+    if (!bar) return;
+    const isLage = activeTab === 'lagemeldung';
+    bar.classList.toggle('open', isLage);
+    if (!isLage) return;
+
+    const en = currentLang() === 'en';
+    const hasFilter = hasActiveKritisFilter();
+    const matchCount = tabRecs.filter(passesKritisFilter).length;
+
+    const activePill = document.getElementById('kritis-active-pill');
+    if (activePill) {
+        activePill.style.display = hasFilter ? 'inline-flex' : 'none';
+        activePill.textContent = `${en ? 'Filtered' : 'Gefiltert'}: ${matchCount} / ${tabRecs.length}`;
+    }
+    const resetBtn = document.getElementById('btn-kritis-reset');
+    if (resetBtn) resetBtn.style.display = hasFilter ? 'inline-flex' : 'none';
+
+    bar.querySelectorAll('[data-kr-preset]').forEach(b => b.classList.toggle('active', b.dataset.krPreset === activeKritisPreset));
+    bar.querySelectorAll('[data-kr-logic]').forEach(b => b.classList.toggle('active', b.dataset.krLogic === kritisLogic));
+    bar.querySelectorAll('[data-kr-color]').forEach(b => b.classList.toggle('active', b.dataset.krColor === lagemeldungColorMode));
+
+    const grid = document.getElementById('kritis-grid');
+    if (!grid) return;
+    grid.innerHTML = KRITIS_DOMAINS.map(dom => {
+        const sel = kritisFilter[dom.key];
+        const chipsHtml = KRITIS_STATES.map(st => {
+            const cnt = tabRecs.filter(r => normalizeKritisState(r.data?.[dom.key]) === st.key).length;
+            const active = sel.has(st.key);
+            const lbl = en ? st.shortEn : st.shortDe;
+            return `<button type="button" class="kritis-chip st-${st.key}${active ? ' active' : ''}${cnt === 0 ? ' zero' : ''}" onclick="toggleKritisState('${dom.key}','${st.key}')" aria-pressed="${active}">${esc(lbl)} <span class="k-cnt">(${cnt})</span></button>`;
+        }).join('');
+        return `<div class="kritis-domain-box${sel.size ? ' has-filter' : ''}">
+            <div class="kritis-domain-head">
+                <span>${dom.icon} ${esc(en ? dom.en : dom.de)}</span>
+                ${sel.size ? `<button type="button" class="kritis-domain-clear" onclick="clearKritisDomain('${dom.key}')">${esc(T('kr_clear_domain'))}</button>` : ''}
+            </div>
+            <div class="kritis-chip-row">${chipsHtml}</div>
+        </div>`;
+    }).join('');
+}
+
+function renderInfraChips(d) {
+    const en = currentLang() === 'en';
+    return `<div class="infra-chips">${KRITIS_DOMAINS.map(dom => {
+        const stKey = normalizeKritisState(d?.[dom.key]);
+        const st = KRITIS_STATE_MAP[stKey];
+        return `<span class="chip ${esc(stKey)}">${esc(en ? dom.en : dom.de)}: ${esc(en ? st.shortEn : st.shortDe)}</span>`;
+    }).join('')}</div>`;
+}
+
+
+/* ── Filtering, Sorting & Rendering All 7 Tabs ── */
+function getTabRecords(tab = activeTab) {
+    const list = tab === 'overview' ? RECORDS : RECORDS.filter(r => r.tab === tab);
+    return list.filter(r => passesTimeFilter(r) && passesIncidentFilter(r) && passesEventIdFilter(r, tab));
+}
+
+function buildHaystack(r) {
+    const extra = r.tab === 'station' ? formatStationOrgs(r.data.organizations).join(' ') : '';
+    return [r.callsign, r.operator_name, r.incident_name, r.originator_name, r.originator_phone, r.originator_time_local,
+            r.location, r.grid_locator, r.subject, r.transport_mode, r.op_note,
+            extra, JSON.stringify(r.data)].join(' ').toLowerCase();
+}
+
+function getVisibleRecords() {
+    const base = getTabRecords(activeTab);
+    return base.filter(r => {
+        const cat = getRecordCategory(r, activeTab);
+        if (!activeCategories.has(cat)) return false;
+        if (activeTab === 'lagemeldung' && !passesKritisFilter(r)) return false;
+        if (triageFilter === 'unread' && r.triage !== 'unread') return false;
+        if (triageFilter === 'reviewed' && r.triage === 'unread') return false;
+        if (searchQuery && !buildHaystack(r).includes(searchQuery)) return false;
+        return true;
+    }).sort((a, b) => {
+        const va = getSortValue(a, sortState.key);
+        const vb = getSortValue(b, sortState.key);
+        const cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb));
+        return sortState.dir === 'asc' ? cmp : -cmp;
+    });
+}
+
+function getSortValue(r, key) {
+    if (key in r) return r[key] ?? '';
+    if (r.data && key in r.data) return r.data[key] ?? '';
+    return '';
+}
+
+function renderTabs() {
+    const bar = document.getElementById('tab-bar');
+    bar.innerHTML = TAB_ORDER.map(tab => {
+        const recs = getTabRecords(tab);
+        const unread = recs.filter(r => r.triage === 'unread').length;
+        return `<button type="button" role="tab" aria-selected="${tab === activeTab}" class="tab-btn${tab === activeTab ? ' active' : ''}" onclick="switchTab('${tab}')">
+            <span>${esc(T('tab_' + tab))}</span>
+            <span class="tab-count">${recs.length}</span>
+            ${unread ? `<span class="tab-unread" title="${esc(T('kpi_unread'))}">${unread}</span>` : ''}
+        </button>`;
+    }).join('');
+}
+
+function switchTab(tab) {
+    activeTab = tab;
+    selectedId = null;
+    mapEngine.closePopup();
+    activeCategories = new Set(Object.keys(TAB_CATEGORIES[activeTab] || {}));
+    renderAll(true);
+}
+
+function renderKPIs(recs) {
+    const strip = document.getElementById('kpi-strip');
+    const stations = new Set(recs.map(r => r.callsign)).size;
+    const unread = recs.filter(r => r.triage === 'unread').length;
+    let cards = [];
+
+    if (activeTab === 'overview') {
+        const kritisOut = recs.filter(r => r.tab === 'lagemeldung' && ['power','telecom','water','roads'].some(k => r.data[k] === 'out')).length;
+        cards = [
+            { lbl: T('kpi_total'), val: recs.length, cls: '' },
+            { lbl: T('kpi_stations'), val: stations, cls: '' },
+            { lbl: T('kpi_unread'), val: unread, cls: unread ? 'kpi-gold' : 'kpi-ok' },
+            { lbl: T('kpi_kritis_out'), val: kritisOut, cls: kritisOut ? 'kpi-danger' : 'kpi-ok' }
+        ];
+    } else if (activeTab === 'lagemeldung') {
+        const pOut = recs.filter(r => r.data.power === 'out').length;
+        const tIss = recs.filter(r => r.data.telecom === 'out' || r.data.telecom === 'degraded').length;
+        const wOut = recs.filter(r => r.data.water === 'out').length;
+        const rOut = recs.filter(r => r.data.roads === 'out').length;
+        const isOnly = (dom, states) => KRITIS_DOMAINS.every(d => d.key === dom
+            ? (kritisFilter[d.key].size === states.length && states.every(s => kritisFilter[d.key].has(s)))
+            : kritisFilter[d.key].size === 0);
+        cards = [
+            { lbl: T('kpi_total'), val: recs.length, cls: 'kpi-clickable', onclick: "toggleKpiKritisFilter('all')" },
+            { lbl: T('kpi_power_out'), val: pOut, cls: `${pOut ? 'kpi-danger' : 'kpi-ok'} kpi-clickable${isOnly('power', ['out']) ? ' kpi-active-filter' : ''}`, onclick: "toggleKpiKritisFilter('power')" },
+            { lbl: T('kpi_telecom_issue'), val: tIss, cls: `${tIss ? 'kpi-warn' : 'kpi-ok'} kpi-clickable${isOnly('telecom', ['out', 'degraded']) ? ' kpi-active-filter' : ''}`, onclick: "toggleKpiKritisFilter('telecom')" },
+            { lbl: T('kpi_water_out'), val: wOut, cls: `${wOut ? 'kpi-danger' : 'kpi-ok'} kpi-clickable${isOnly('water', ['out']) ? ' kpi-active-filter' : ''}`, onclick: "toggleKpiKritisFilter('water')" },
+            { lbl: T('kpi_roads_out'), val: rOut, cls: `${rOut ? 'kpi-warn' : 'kpi-ok'} kpi-clickable${isOnly('roads', ['out']) ? ' kpi-active-filter' : ''}`, onclick: "toggleKpiKritisFilter('roads')" }
+        ];
+    } else if (activeTab === 'vierfach') {
+        const fl = recs.filter(r => r.data.priority === 'blitz').length;
+        const ur = recs.filter(r => r.data.priority === 'sofort').length;
+        const un = recs.filter(r => !r.data.confirmed).length;
+        cards = [
+            { lbl: T('kpi_total'), val: recs.length, cls: '' },
+            { lbl: T('kpi_flash'), val: fl, cls: fl ? 'kpi-danger' : '' },
+            { lbl: T('kpi_urgent'), val: ur, cls: ur ? 'kpi-warn' : '' },
+            { lbl: T('kpi_unack'), val: un, cls: un ? 'kpi-gold' : 'kpi-ok' }
+        ];
+    } else if (activeTab === 'wetter') {
+        const sev = recs.filter(r => r.data.damage_severity === 'severe' || r.data.damage_severity === 'moderate').length;
+        const temps = recs.map(r => r.data.temperature_c).filter(v => Number.isFinite(v));
+        const winds = recs.map(r => r.data.wind_speed_kmh).filter(v => Number.isFinite(v));
+        cards = [
+            { lbl: T('kpi_total'), val: recs.length, cls: '' },
+            { lbl: T('kpi_wx_sev'), val: sev, cls: sev ? 'kpi-danger' : 'kpi-ok' },
+            { lbl: T('kpi_wx_temp'), val: temps.length ? (temps.reduce((a,b)=>a+b,0)/temps.length).toFixed(1) + ' °C' : '—', cls: '' },
+            { lbl: T('kpi_wx_wind'), val: winds.length ? Math.max(...winds) + ' km/h' : '—', cls: '' }
+        ];
+    } else if (activeTab === 'ems98') {
+        const maxE = recs.length ? Math.max(...recs.map(r => r.data.ems98_numeric || 1)) : 0;
+        const dmg = recs.filter(r => (r.data.ems98_numeric || 1) >= 6).length;
+        const avgD = recs.length ? (recs.reduce((a,r)=>a+(r.data.damage_grade||0),0)/recs.length).toFixed(1) : '—';
+        cards = [
+            { lbl: T('kpi_total'), val: recs.length, cls: '' },
+            { lbl: T('kpi_ems_max'), val: maxE ? `EMS ${maxE}` : '—', cls: maxE >= 6 ? 'kpi-danger' : '' },
+            { lbl: T('kpi_ems_dmg'), val: dmg, cls: dmg ? 'kpi-warn' : 'kpi-ok' },
+            { lbl: T('kpi_ems_dg'), val: avgD, cls: '' }
+        ];
+    } else if (activeTab === 'station') {
+        const qrv = recs.filter(r => r.data.readiness === 'qrv').length;
+        const autos = recs.map(r => r.data.autonomy_hours).filter(v => Number.isFinite(v));
+        const bos = recs.filter(r => (r.data.organizations || []).some(o => BOS_ORG_CODES.has(normalizeStationOrg(o))) && r.data.liaison_mode !== 'none').length;
+        cards = [
+            { lbl: T('kpi_total'), val: recs.length, cls: '' },
+            { lbl: T('kpi_st_qrv'), val: qrv, cls: 'kpi-ok' },
+            { lbl: T('kpi_st_auto'), val: autos.length ? Math.round(autos.reduce((a,b)=>a+b,0)/autos.length) + ' h' : '—', cls: '' },
+            { lbl: T('kpi_st_bos'), val: bos, cls: 'kpi-gold' }
+        ];
+    } else if (activeTab === 'bbk') {
+        const avg = recs.length ? Math.round(recs.reduce((a,r)=>a+(r.data.score_percent||0),0)/recs.length) + '%' : '—';
+        const hi = recs.filter(r => (r.data.score_percent||0) >= 90).length;
+        const lo = recs.filter(r => (r.data.score_percent||0) < 50).length;
+        cards = [
+            { lbl: T('kpi_total'), val: recs.length, cls: '' },
+            { lbl: T('kpi_bbk_avg'), val: avg, cls: '' },
+            { lbl: T('kpi_bbk_hi'), val: hi, cls: 'kpi-ok' },
+            { lbl: T('kpi_bbk_lo'), val: lo, cls: lo ? 'kpi-warn' : 'kpi-ok' }
+        ];
+    }
+
+    strip.innerHTML = cards.map(c => `<div class="kpi-card ${c.cls}"${c.onclick ? ` onclick="${c.onclick}"` : ''}><div class="kpi-label">${esc(c.lbl)}</div><div class="kpi-val">${esc(c.val)}</div></div>`).join('');
+}
+
+function renderLegend(tabRecs) {
+    const el = document.getElementById('map-legend');
+    const hintEl = document.getElementById('legend-hint');
+    if (activeTab === 'lagemeldung' && lagemeldungColorMode === 'kritis') {
+        const en = currentLang() === 'en';
+        const filtered = tabRecs.filter(passesKritisFilter);
+        el.innerHTML = KRITIS_STATES.map(st => {
+            const count = filtered.filter(r => getKritisSeverityForRecord(r).key === st.key).length;
+            return `<div class="legend-row" style="cursor:default;">
+                <span class="legend-sw" style="background:${st.color}"></span>
+                <span class="legend-lbl">${esc(en ? st.en : st.de)}</span>
+                <span class="legend-n">${count}</span>
+            </div>`;
+        }).join('');
+        if (hintEl) hintEl.textContent = T('kr_legend_hint');
+        return;
+    }
+    if (hintEl) hintEl.textContent = T('legend_hint');
+    const cats = TAB_CATEGORIES[activeTab] || {};
+    const sourceRecs = activeTab === 'lagemeldung' ? tabRecs.filter(passesKritisFilter) : tabRecs;
+    el.innerHTML = Object.entries(cats).map(([k, meta]) => {
+        const count = sourceRecs.filter(r => getRecordCategory(r, activeTab) === k).length;
+        const off = !activeCategories.has(k);
+        return `<div class="legend-row${off ? ' off' : ''}" onclick="toggleCategory('${k}')">
+            <span class="legend-sw" style="background:${meta.color}"></span>
+            <span class="legend-lbl">${esc(meta[currentLang()] || meta.de)}</span>
+            <span class="legend-n">${count}</span>
+        </div>`;
+    }).join('');
+}
+
+function toggleCategory(k) {
+    if (activeCategories.has(k)) activeCategories.delete(k);
+    else activeCategories.add(k);
+    renderAll(false);
+}
+
+function setTriageFilter(mode) {
+    triageFilter = mode;
+    document.querySelectorAll('.triage-chip').forEach(b => b.classList.toggle('active', b.dataset.triage === mode));
+    renderAll(false);
+}
+
+function onSearchChange() {
+    searchQuery = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+    document.getElementById('search-clear').style.display = searchQuery ? 'block' : 'none';
+    renderAll(false);
+}
+
+function clearSearch() {
+    document.getElementById('search-input').value = '';
+    searchQuery = '';
+    document.getElementById('search-clear').style.display = 'none';
+    renderAll(false);
+}
+
+function resetFiltersAndFit() {
+    clearSearch();
+    setTriageFilter('all');
+    resetKritisFilter(false);
+    incidentFilter = 'all';
+    eventIdFilter = 'all';
+    timeFilter = 'all';
+    document.querySelectorAll('[data-time]').forEach(b => b.classList.toggle('active', b.dataset.time === 'all'));
+    document.getElementById('range-picker-row')?.classList.remove('open');
+    activeCategories = new Set(Object.keys(TAB_CATEGORIES[activeTab] || {}));
+    renderAll(true);
+}
+
+function buildPopupHtml(group, primary) {
+    const ordered = [primary, ...group.filter(g => g.id !== primary.id)];
+    const multiNote = group.length > 1
+        ? `<div class="chip neutral" style="margin-bottom:8px;">📍 ${group.length} reports at this position</div>` : '';
+    return multiNote + ordered.map(r => {
+        const ci = catInfo(activeTab, getRecordCategory(r, activeTab));
+        const incLine = r.incident_name
+            ? `<dt>${esc(T('lbl_incident_short'))}</dt><dd><strong>${esc(r.incident_name)}</strong></dd>`
+            : '';
+        const origLine = (r.originator_name || r.originator_phone)
+            ? `<dt>${esc(T('lbl_orig_name'))}</dt><dd>${esc(r.originator_name || '—')}${r.originator_phone ? ` · <a href="tel:${esc(r.originator_phone)}">${esc(r.originator_phone)}</a>` : ''}</dd>`
+            : '';
+        return `<div class="pop-rep">
+            <h3>${esc(r.callsign)} <span class="badge" style="background:${ci.color}">${esc(ci.label)}</span></h3>
+            <div class="pop-meta">${fmtDisplayTime(r.report_time_utc)}${r.transport_mode ? ' · ' + esc(r.transport_mode) : ''}</div>
+            <dl class="pop-dl">${incLine}${origLine}${renderSummaryDl(r)}</dl>
+            <button type="button" class="btn btn-primary btn-xs" onclick="openReader('${esc(r.id)}')">${esc(T('btn_read_full'))}</button>
+        </div>`;
+    }).join('');
+}
+
+function renderSummaryDl(r) {
+    const d = r.data;
+    if (r.tab === 'lagemeldung') {
+        return `<dt>Ort</dt><dd>${esc(d.damage_area || r.location || '—')}</dd>
+                <dt>KRITIS</dt><dd>${renderInfraChips(d)}</dd>
+                ${d.description ? `<dt>Lage</dt><dd>${esc(d.description.slice(0, 140))}</dd>` : ''}`;
+    }
+    if (r.tab === 'vierfach') {
+        return `<dt>Von → An</dt><dd>${esc(d.sender || '—')} → ${esc(d.recipient || '—')}</dd>
+                <dt>Betreff</dt><dd>${esc(d.msg_subject || '—')}</dd>
+                ${d.body ? `<dt>Text</dt><dd>${esc(d.body.slice(0, 140))}</dd>` : ''}`;
+    }
+    if (r.tab === 'wetter') {
+        return `<dt>Phänomene</dt><dd>${esc((d.phenomena||[]).join(', ') || '—')}</dd>
+                <dt>Messwerte</dt><dd>${d.temperature_c!=null?d.temperature_c+' °C ':''}${d.wind_speed_kmh!=null?d.wind_speed_kmh+' km/h ':''}${d.pressure_hpa!=null?d.pressure_hpa+' hPa':''}</dd>`;
+    }
+    if (r.tab === 'ems98') {
+        const evUrl = buildSeismicEventUrl(d.event_id, d.event_source);
+        const evDisp = evUrl
+            ? `<a href="${esc(evUrl)}" target="_blank" rel="noopener noreferrer">${esc(d.event_id)}</a>`
+            : esc(d.event_id);
+        const evRow = d.event_id
+            ? `<dt>Event-ID</dt><dd><strong>${evDisp}</strong>${d.event_source ? ` (${esc(d.event_source.toUpperCase())})` : ''}</dd>`
+            : '';
+        return `${evRow}<dt>EMS-98</dt><dd><strong>${esc(d.ems98_roman)} (${d.ems98_numeric})</strong></dd>
+                <dt>Gebäude</dt><dd>Klasse ${esc(d.vulnerability_class)} · Schadensgrad ${d.damage_grade}/5</dd>`;
+    }
+    if (r.tab === 'station') {
+        return `<dt>Autarkie</dt><dd>${esc(d.power_source)} (${d.autonomy_hours ?? '—'} h)</dd>
+                <dt>Liaison</dt><dd>${esc(formatStationOrgs(d.organizations).join(', ') || d.liaison_mode)}</dd>`;
+    }
+    if (r.tab === 'bbk') {
+        return `<dt>Score</dt><dd><strong>${d.score_percent}%</strong> (${d.total_checked}/${d.total_items})</dd>`;
+    }
+    return '';
+}
+
+function renderMapMarkers(visible) {
+    const withCoords = visible.filter(r => r.latitude !== null && r.longitude !== null);
+    const byPos = {};
+    for (const r of withCoords) {
+        const key = `${r.latitude.toFixed(5)},${r.longitude.toFixed(5)}`;
+        (byPos[key] ||= []).push(r);
+    }
+    const defs = [];
+    for (const r of withCoords) {
+        const key = `${r.latitude.toFixed(5)},${r.longitude.toFixed(5)}`;
+        const group = byPos[key];
+        const idx = group.indexOf(r);
+        const dx = group.length > 1 ? (idx - (group.length - 1) / 2) * 22 : 0;
+        const ci = catInfo(activeTab, getRecordCategory(r, activeTab));
+        const useKritisColor = activeTab === 'lagemeldung' && lagemeldungColorMode === 'kritis';
+        const krSev = useKritisColor ? getKritisSeverityForRecord(r) : null;
+        const markerColor = krSev ? krSev.color : ci.color;
+        const tipBadge = krSev ? `${ci.label} · KRITIS: ${currentLang() === 'en' ? krSev.en : krSev.de}` : ci.label;
+        defs.push({
+            id: r.id,
+            lat: r.latitude,
+            lon: r.longitude,
+            dx,
+            color: markerColor,
+            badge: group.length > 1 ? String(idx + 1) : '',
+            selected: selectedId === r.id,
+            unread: r.triage === 'unread',
+            tooltip: `<b>${esc(r.callsign)}</b> · ${esc(tipBadge)}<br>${esc(r.data.damage_area || r.data.msg_subject || r.location || fmtDisplayTime(r.report_time_utc))}`,
+            onClick: () => {
+                selectRecord(r.id, true);
+                mapEngine.openPopup(r.latitude, r.longitude, buildPopupHtml(group, r));
+            }
+        });
+    }
+    mapEngine.setMarkers(defs);
+    return withCoords;
+}
+
+/* ── Per-Tab Column Schemas & Synchronized Table Rendering ── */
+function getTableColumns(tab) {
+    const en = currentLang() === 'en';
+    const tzTag = timeDisplayMode === 'local' ? (en ? 'Local' : 'Lokal') : 'UTC';
+    const actCol = { key: '_act', lbl: en ? 'Read' : 'Lesen', render: r => `<button type="button" class="btn btn-secondary btn-xs" onclick="event.stopPropagation();openReader('${esc(r.id)}')">${esc(T('btn_read'))}</button>` };
+    const timeCol = { key: 'report_time_utc', lbl: en ? `Time (${tzTag})` : `Zeit (${tzTag})`, cls: 'time', render: r => `<span class="triage-dot ${r.triage}"></span>${fmtDisplayTime(r.report_time_utc)}${r.transport_mode ? `<div class="sub">${esc(r.transport_mode)}</div>` : ''}` };
+    const csCol = { key: 'callsign', lbl: en ? 'Callsign' : 'Rufzeichen', cls: 'cs', render: r => `${esc(r.callsign)}${r.incident_name ? `<div class="sub">🏷 ${esc(r.incident_name)}</div>` : ''}${r.originator_name ? `<div class="sub">👤 ${esc(r.originator_name)}</div>` : ''}${r.grid_locator ? `<div class="sub">${esc(r.grid_locator)}</div>` : ''}${r.latitude === null ? `<div class="coord-warn">📍 ${esc(T('lbl_no_coords'))}</div>` : ''}` };
+
+    if (tab === 'overview') return [
+        timeCol, csCol,
+        { key: 'tab', lbl: en ? 'Form Type' : 'Formulartyp', render: r => { const c = catInfo('overview', r.tab); return `<span class="badge" style="background:${c.color}">${esc(c.label)}</span>`; } },
+        { key: 'location', lbl: en ? 'Location / Area' : 'Standort / Ort', render: r => esc(r.data.damage_area || r.location || '—') },
+        { key: '_summary', lbl: en ? 'Summary' : 'Kurzinhalt', cls: 'txt', render: r => esc(getOverviewSummary(r)) },
+        actCol
+    ];
+    if (tab === 'lagemeldung') return [
+        timeCol, csCol,
+        { key: 'hazard', lbl: en ? 'Hazard' : 'Gefahrenlage', render: r => { const c = catInfo('lagemeldung', getRecordCategory(r, 'lagemeldung')); return `<span class="badge" style="background:${c.color}">${esc(c.label)}</span>`; } },
+        { key: 'damage_area', lbl: en ? 'Damage Area' : 'Schadensort', render: r => esc(r.data.damage_area || '—') },
+        { key: 'power', lbl: en ? 'Infrastructure' : 'KRITIS', render: r => renderInfraChips(r.data) },
+        { key: 'affected_persons', lbl: en ? 'Affected' : 'Betroffene', render: r => esc(r.data.affected_persons || '—') },
+        { key: 'description', lbl: en ? 'Situation / Needs' : 'Lage & Bedarf', cls: 'txt', render: r => `${esc(r.data.description || '—')}${r.data.support_needed ? `<div class="sub"><strong>Bedarf:</strong> ${esc(r.data.support_needed)}</div>` : ''}` },
+        actCol
+    ];
+    if (tab === 'vierfach') return [
+        timeCol, csCol,
+        { key: 'priority', lbl: en ? 'Priority' : 'Vorrang', render: r => { const c = catInfo('vierfach', getRecordCategory(r, 'vierfach')); return `<span class="badge" style="background:${c.color}">${esc(c.label)}</span>`; } },
+        { key: 'message_number', lbl: en ? 'Msg #' : 'Nr.', render: r => esc(r.data.message_number || '—') },
+        { key: 'sender', lbl: en ? 'From → To' : 'Von → An', render: r => `<strong>${esc(r.data.sender || '—')}</strong><div class="sub">→ ${esc(r.data.recipient || '—')}</div>` },
+        { key: 'msg_subject', lbl: en ? 'Subject & Text' : 'Betreff & Text', cls: 'txt', render: r => `<strong>${esc(r.data.msg_subject || '—')}</strong><div class="sub">${esc((r.data.body||'').slice(0,120))}</div>` },
+        { key: 'confirmed', lbl: en ? 'Ack' : 'Quittung', render: r => `<span class="chip ${r.data.confirmed ? 'ok' : 'degraded'}">${r.data.confirmed ? '✓ OK' : '⏳ Offen'}</span>` },
+        actCol
+    ];
+    if (tab === 'wetter') return [
+        timeCol, csCol,
+        { key: 'damage_severity', lbl: en ? 'Damage' : 'Schaden', render: r => { const c = catInfo('wetter', getRecordCategory(r, 'wetter')); return `<span class="badge" style="background:${c.color}">${esc(c.label)}</span>`; } },
+        { key: 'phenomena', lbl: en ? 'Phenomena' : 'Erscheinungen', render: r => `<div class="infra-chips">${(r.data.phenomena||[]).map(p => `<span class="chip neutral">${esc(p)}</span>`).join('') || '—'}</div>` },
+        { key: 'temperature_c', lbl: '°C / hPa', render: r => `${r.data.temperature_c ?? '—'} °C<div class="sub">${r.data.pressure_hpa ?? '—'} hPa</div>` },
+        { key: 'wind_speed_kmh', lbl: en ? 'Wind / Rain' : 'Wind / Regen', render: r => `${r.data.wind_speed_kmh ?? '—'} km/h ${esc(r.data.wind_direction||'')}<div class="sub">${r.data.precipitation_mm ?? '—'} mm</div>` },
+        { key: 'description', lbl: en ? 'Description' : 'Beschreibung', cls: 'txt', render: r => esc(r.data.description || '—') },
+        actCol
+    ];
+    if (tab === 'ems98') return [
+        timeCol, csCol,
+        { key: 'ems98_numeric', lbl: 'EMS-98', render: r => { const c = catInfo('ems98', getRecordCategory(r, 'ems98')); return `<span class="badge" style="background:${c.color}">EMS ${esc(r.data.ems98_roman)} (${r.data.ems98_numeric})</span>`; } },
+        { key: 'event_id', lbl: en ? 'Event / Exercise ID' : 'Event- / Übungs-ID', render: r => {
+            if (!r.data.event_id) return '—';
+            const url = buildSeismicEventUrl(r.data.event_id, r.data.event_source);
+            const idHtml = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(r.data.event_id)}</a>` : esc(r.data.event_id);
+            return `<strong>${idHtml}</strong>${r.data.event_source ? `<div class="sub">${esc(r.data.event_source.toUpperCase())}</div>` : ''}`;
+        } },
+        { key: 'earthquake_time_utc', lbl: en ? `Event (${tzTag})` : `Beben (${tzTag})`, render: r => {
+            const iso = r.data.earthquake_time_utc || r.data.earthquake_time_local;
+            return iso ? fmtDisplayTime(iso) : '—';
+        } },
+        { key: 'vulnerability_class', lbl: en ? 'Class / Grade' : 'Klasse / Grad', render: r => `<strong>Klasse ${esc(r.data.vulnerability_class)}</strong><div class="sub">Grad ${r.data.damage_grade} / 5</div>` },
+        { key: 'notes', lbl: en ? 'Observations' : 'Beobachtungen', cls: 'txt', render: r => esc(r.data.notes || '—') },
+        actCol
+    ];
+    if (tab === 'station') return [
+        timeCol, csCol,
+        { key: 'readiness', lbl: en ? 'Status' : 'Status', render: r => { const c = catInfo('station', getRecordCategory(r, 'station')); return `<span class="badge" style="background:${c.color}">${esc(c.label)}</span>`; } },
+        { key: 'power_source', lbl: en ? 'Power / Autonomy' : 'Notstrom / Autarkie', render: r => `${esc(r.data.power_source)}<div class="sub">${r.data.autonomy_hours ?? '—'} h</div>` },
+        { key: 'local_modes', lbl: en ? 'Radio Modes' : 'Betriebsarten', render: r => `<div class="infra-chips">${[...(r.data.local_modes||[]), ...(r.data.regional_modes||[])].slice(0,5).map(m => `<span class="chip neutral">${esc(m)}</span>`).join('')}</div>` },
+        { key: 'organizations', lbl: en ? 'Agency Liaison' : 'Behördenanbindung', cls: 'txt', render: r => `${esc(formatStationOrgs(r.data.organizations).join(', ') || r.data.liaison_mode)}${r.data.partner_names ? `<div class="sub">${esc(r.data.partner_names)}</div>` : ''}` },
+        actCol
+    ];
+    if (tab === 'bbk') return [
+        timeCol, csCol,
+        { key: 'score_percent', lbl: 'Score', render: r => { const c = catInfo('bbk', getRecordCategory(r, 'bbk')); return `<span class="badge" style="background:${c.color}">${r.data.score_percent}%</span>`; } },
+        { key: 'total_checked', lbl: en ? 'Items Checked' : 'Erfüllte Punkte', render: r => `${r.data.total_checked} / ${r.data.total_items}` },
+        { key: 'location', lbl: en ? 'Location' : 'Standort', render: r => esc(r.location || '—') },
+        actCol
+    ];
+    return [timeCol, csCol, actCol];
+}
+
+function getOverviewSummary(r) {
+    const d = r.data;
+    if (r.tab === 'lagemeldung') return `${d.hazard.toUpperCase()} · ${d.description || d.damage_area || ''}`;
+    if (r.tab === 'vierfach') return `[${d.priority.toUpperCase()}] ${d.msg_subject || d.body || ''}`;
+    if (r.tab === 'wetter') return `${(d.phenomena||[]).join(', ')} · ${d.description || ''}`;
+    if (r.tab === 'ems98') return `EMS-98 ${d.ems98_roman}${d.event_id ? ` [${d.event_id}]` : ''} · Klasse ${d.vulnerability_class}, Grad ${d.damage_grade}`;
+    if (r.tab === 'station') return `${d.readiness.toUpperCase()} · ${d.power_source} (${d.autonomy_hours ?? '?'}h) · ${d.partner_names || d.liaison_mode}`;
+    if (r.tab === 'bbk') return `Score ${d.score_percent}% (${d.total_checked}/${d.total_items})`;
+    return '';
+}
+
+function sortBy(key) {
+    if (key.startsWith('_')) return;
+    if (sortState.key === key) sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+    else { sortState.key = key; sortState.dir = 'desc'; }
+    renderAll(false);
+}
+
+function renderTable(visible) {
+    const cols = getTableColumns(activeTab);
+    document.getElementById('table-title').textContent = T('tab_' + activeTab);
+    document.getElementById('table-count').textContent = `(${visible.length} / ${getTabRecords(activeTab).length})`;
+
+    document.getElementById('table-head').innerHTML = `<tr>${cols.map(c => {
+        const arrow = sortState.key === c.key ? (sortState.dir === 'asc' ? ' ▲' : ' ▼') : '';
+        return `<th onclick="sortBy('${c.key}')">${esc(c.lbl)}${arrow}</th>`;
+    }).join('')}</tr>`;
+
+    const tbody = document.getElementById('table-body');
+    if (!visible.length) {
+        tbody.innerHTML = `<tr><td colspan="${cols.length}"><div class="empty-state">
+            <strong>${esc(T('empty_title'))}</strong>
+            <p>${esc(T('empty_desc'))}</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="pullPublicSheet(true)">${esc(T('btn_refresh_now'))}</button>
+        </div></td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = visible.map(r => {
+        const hlCls = selectedId === r.id ? ' hl primary' : '';
+        const unreadCls = r.triage === 'unread' ? ' unread-row' : '';
+        return `<tr data-id="${esc(r.id)}" class="${hlCls}${unreadCls}" onclick="onRowClick('${esc(r.id)}')">
+            ${cols.map(c => `<td class="${c.cls || ''}">${c.render(r)}</td>`).join('')}
+        </tr>`;
+    }).join('');
+}
+
+function onRowClick(id) {
+    const r = RECORDS.find(x => x.id === id);
+    if (!r) return;
+    selectRecord(id, false);
+    if (r.latitude !== null && r.longitude !== null) {
+        mapEngine.flyTo(r.latitude, r.longitude, Math.max(mapEngine.zoom, 10));
+        const visible = getVisibleRecords().filter(x => x.latitude !== null && x.longitude !== null);
+        const key = `${r.latitude.toFixed(5)},${r.longitude.toFixed(5)}`;
+        const group = visible.filter(x => `${x.latitude.toFixed(5)},${x.longitude.toFixed(5)}` === key);
+        mapEngine.openPopup(r.latitude, r.longitude, buildPopupHtml(group.length ? group : [r], r));
+        document.getElementById('map-shell').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+        openReader(id);
+    }
+}
+
+function selectRecord(id, scrollRow = true) {
+    selectedId = id;
+    renderMapMarkers(getVisibleRecords());
+    document.querySelectorAll('#table-body tr').forEach(tr => {
+        tr.classList.remove('hl', 'primary');
+        if (id && tr.dataset.id === id) {
+            tr.classList.add('hl', 'primary');
+            if (scrollRow) tr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    });
+}
+
+function fitVisibleMarkers() {
+    const pts = getVisibleRecords().filter(r => r.latitude !== null && r.longitude !== null)
+        .map(r => ({ lat: r.latitude, lon: r.longitude }));
+    mapEngine.fitPoints(pts);
+}
+
+function renderAll(shouldFit = false) {
+    renderIncidentAndEventFilters();
+    const tabRecs = getTabRecords(activeTab);
+    if (!activeCategories.size) activeCategories = new Set(Object.keys(TAB_CATEGORIES[activeTab] || {}));
+    renderTabs();
+    renderKPIs(tabRecs);
+    renderKritisFilterBar(tabRecs);
+    renderLegend(tabRecs);
+    const visible = getVisibleRecords();
+    document.getElementById('panel-count').textContent = `${visible.length} / ${tabRecs.length}`;
+    const tfBadge = document.getElementById('time-filter-status');
+    if (tfBadge) {
+        const unfilteredTotal = activeTab === 'overview' ? RECORDS.length : RECORDS.filter(r => r.tab === activeTab).length;
+        if (timeFilter !== 'all' || incidentFilter !== 'all' || (activeTab === 'ems98' && eventIdFilter !== 'all')) {
+            tfBadge.style.display = 'inline-flex';
+            tfBadge.textContent = `${tabRecs.length} / ${unfilteredTotal}`;
+        } else {
+            tfBadge.style.display = 'none';
+        }
+    }
+    const withCoords = renderMapMarkers(visible);
+    renderTable(visible);
+    if (shouldFit && withCoords.length) mapEngine.fitPoints(withCoords.map(r => ({ lat: r.latitude, lon: r.longitude })));
+    else mapEngine.render();
+    document.getElementById('session-info').textContent = `${RECORDS.length} total report(s) in session`;
+}
+
+
+/* ── Aggregated Export (JSON Bundle, Per-Tab JSON & German-Excel CSV) ──
+ * Currently unmounted from the Online Viewer UI so visitors focus on "Lesen";
+ * see google-sheets/SETUP_GUIDE.md for the HTML snippets to re-enable them. */
+function triggerDownload(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function utcFileStamp() {
+    return new Date().toISOString().replace(/[-:]/g, '').slice(0, 13) + 'Z';
+}
+
+function exportDashboardBundle() {
+    const bundle = {
+        dashboard: 'laxnortheast-eu-dashboard',
+        design_system: 'laxnortheast-eu-design-01',
+        exported_utc: new Date().toISOString(),
+        total_records: RECORDS.length,
+        records: RECORDS
+    };
+    triggerDownload(JSON.stringify(bundle, null, 2), `eu-amateurfunk-dashboard_${utcFileStamp()}.json`, 'application/json;charset=utf-8');
+    showToast('ok', `💾 Exported aggregated bundle (${RECORDS.length} records).`);
+}
+
+function exportActiveTabJSON() {
+    const recs = getVisibleRecords();
+    const bundle = {
+        dashboard: 'laxnortheast-eu-dashboard',
+        tab: activeTab,
+        exported_utc: new Date().toISOString(),
+        total_records: recs.length,
+        records: recs
+    };
+    triggerDownload(JSON.stringify(bundle, null, 2), `${activeTab}_${utcFileStamp()}.json`, 'application/json;charset=utf-8');
+    showToast('ok', `💾 Exported ${recs.length} record(s) from ${activeTab}.`);
+}
+
+function csvCell(val, delim) {
+    const s = Array.isArray(val) ? val.join('|') : String(val ?? '');
+    if (s.includes('"') || s.includes('\n') || s.includes('\r') || s.includes(delim)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+}
+
+function flattenRecordForCsv(r) {
+    const flat = {
+        form_id: r.form_id,
+        tab: r.tab,
+        message_id: r.message_id,
+        originator_name: r.originator_name || '',
+        originator_phone: r.originator_phone || '',
+        originator_time_local: r.originator_time_local || '',
+        report_time_utc: r.report_time_utc,
+        sent_time_utc: r.sent_time_utc,
+        callsign: r.callsign,
+        operator_name: r.operator_name,
+        incident_name: r.incident_name || '',
+        location: r.location,
+        latitude: r.latitude ?? '',
+        longitude: r.longitude ?? '',
+        grid_locator: r.grid_locator,
+        transport_mode: r.transport_mode,
+        triage: r.triage,
+        op_note: r.op_note
+    };
+    for (const [k, v] of Object.entries(r.data || {})) {
+        if (k === 'responses') continue;
+        flat[k] = Array.isArray(v) ? v.join('|') : (v ?? '');
+    }
+    return flat;
+}
+
+function exportActiveTabCSV() {
+    const recs = getVisibleRecords();
+    if (!recs.length) { showToast('warn', 'No records to export in current tab.'); return; }
+    const delim = document.getElementById('csv-delim')?.value || ';';
+    const flatRows = recs.map(flattenRecordForCsv);
+    const cols = Array.from(new Set(flatRows.flatMap(o => Object.keys(o))));
+    const lines = [cols.map(c => csvCell(c, delim)).join(delim)];
+    for (const row of flatRows) {
+        lines.push(cols.map(c => csvCell(row[c], delim)).join(delim));
+    }
+    // Prepend UTF-8 BOM (\uFEFF) so German Excel opens Umlauts cleanly!
+    triggerDownload('\uFEFF' + lines.join('\r\n'), `${activeTab}_${utcFileStamp()}.csv`, 'text/csv;charset=utf-8');
+    showToast('ok', `📊 Exported ${recs.length} row(s) as CSV (${delim === ';' ? 'DE Excel ;' : 'Standard ,'}).`);
+}
+
+
+
+/* ── Read-Only Message Reader Drawer (No Write / Delete Controls) ── */
+function openReader(id) {
+    const r = RECORDS.find(x => x.id === id);
+    if (!r) return;
+    readerRecordId = id;
+    const ci = catInfo(r.tab, getRecordCategory(r, r.tab));
+    document.getElementById('reader-title').textContent = `${r.callsign} — ${T('tab_' + r.tab)}`;
+    document.getElementById('reader-subtitle').textContent = `${fmtDisplayTime(r.report_time_utc)}${r.message_id ? ' · MID: ' + r.message_id : ''}${r.transport_mode ? ' · ' + r.transport_mode : ''}`;
+
+    const fieldsHtml = Object.entries(r.data).map(([k, v]) => {
+        if (k === 'responses' && v && typeof v === 'object') {
+            const yes = Object.entries(v).filter(([, val]) => val === true).map(([ik]) => ik);
+            return `<dt>Checked (${yes.length})</dt><dd>${esc(yes.join(', ') || '—')}</dd>`;
+        }
+        if (r.tab === 'station' && k === 'organizations' && Array.isArray(v)) {
+            const normList = Array.from(new Set(v.map(normalizeStationOrg).filter(Boolean)));
+            const bosList = normList.filter(o => BOS_ORG_CODES.has(o)).map(formatStationOrg);
+            const otherList = normList.filter(o => !BOS_ORG_CODES.has(o)).map(formatStationOrg);
+            const en = currentLang() === 'en';
+            const parts = [];
+            if (bosList.length) parts.push(`<strong>${esc(en ? 'Public Safety & Emergency Agencies (BOS)' : 'Behörden & Einsatzorganisationen (BOS)')}:</strong> ${esc(bosList.join(', '))}`);
+            if (otherList.length) parts.push(`<strong>${esc(en ? 'Relief, Healthcare & Community' : 'Hilfsorganisationen, Gesundheit & Zivilgesellschaft')}:</strong> ${esc(otherList.join(', '))}`);
+            return `<dt>${esc(en ? 'Agency Liaison' : 'Direkte Anbindung')}</dt><dd>${parts.length ? parts.join('<br>') : '—'}</dd>`;
+        }
+        if (r.tab === 'ems98' && k === 'event_id' && v) {
+            const url = buildSeismicEventUrl(v, r.data.event_source);
+            return `<dt>event id</dt><dd><strong>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>` : esc(v)}</strong></dd>`;
+        }
+        const display = Array.isArray(v) ? (v.join(', ') || '—') : (v === null || v === undefined || v === '' ? '—' : String(v));
+        return `<dt>${esc(k.replace(/_/g, ' '))}</dt><dd>${esc(display)}</dd>`;
+    }).join('');
+
+    const qc = computeTimeQualityCheck(r.originator_time_local, r.report_time_utc);
+    const hasOriginator = !!(r.originator_name || r.originator_phone || r.originator_time_local);
+    const originatorHtml = hasOriginator ? `
+        <div class="modal-section" style="border-left:4px solid var(--eu-gold);">
+            <h4>${esc(T('sec_originator_reader'))}</h4>
+            <dl class="reader-grid">
+                <dt>${esc(T('lbl_orig_name'))}</dt><dd><strong>${esc(r.originator_name || '—')}</strong></dd>
+                <dt>${esc(T('lbl_orig_phone'))}</dt><dd>${r.originator_phone ? `<a href="tel:${esc(r.originator_phone)}">${esc(r.originator_phone)}</a>` : '—'}</dd>
+                <dt>${esc(T('lbl_orig_local_time'))}</dt><dd>${fmtOriginatorLocal(r.originator_time_local, r.originator_tz_offset)}${r.originator_tz_name ? ` <span class="sub">[${esc(r.originator_tz_name)}]</span>` : ''}</dd>
+            </dl>
+            ${qc ? `<div class="time-qc-badge ${qc.ok ? 'ok' : 'warn'}">${esc(qc.ok ? T('qc_time_ok') : T('qc_time_warn'))} · Δ ${esc(qc.fmtDiff)}</div>` : ''}
+        </div>` : '';
+
+    document.getElementById('reader-content').innerHTML = `
+        <div class="modal-section">
+            <span class="badge" style="background:${ci.color}">${esc(ci.label)}</span>
+        </div>
+        ${originatorHtml}
+        <div class="modal-section">
+            <h4>${esc(T('sec_operator_reader'))}</h4>
+            <dl class="reader-grid">
+                <dt>Callsign</dt><dd><strong>${esc(r.callsign)}</strong></dd>
+                <dt>Name</dt><dd>${esc(r.operator_name || '—')}</dd>
+                <dt>${esc(T('lbl_incident_short'))}</dt><dd><strong>${esc(r.incident_name || '—')}</strong></dd>
+                <dt>Location</dt><dd>${esc(r.location || '—')}</dd>
+                <dt>Coordinates</dt><dd>${r.latitude !== null ? `${r.latitude.toFixed(6)}, ${r.longitude.toFixed(6)} (${esc(r.grid_locator)})` : esc(T('lbl_no_coords'))}</dd>
+                <dt>${esc(T('lbl_radio_utc'))}</dt><dd>${fmtUtcShort(r.report_time_utc)}</dd>
+                <dt>${esc(T('lbl_viewer_time'))}</dt><dd>${fmtLocalShort(r.report_time_utc)}</dd>
+                ${r.sent_time_utc ? `<dt>${esc(T('lbl_sent_utc'))}</dt><dd>${fmtUtcShort(r.sent_time_utc)}</dd>` : ''}
+                ${r.subject ? `<dt>Subject</dt><dd>${esc(r.subject)}</dd>` : ''}
+            </dl>
+        </div>
+        <div class="modal-section">
+            <h4>${esc(T('tab_' + r.tab))}</h4>
+            <dl class="reader-grid">${fieldsHtml}</dl>
+        </div>
+        ${r.op_note ? `<div class="modal-section"><h4>Net Control Note</h4><p>${esc(r.op_note)}</p></div>` : ''}
+        <div class="modal-section no-print">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" onclick="printSingleReport()">${esc(T('btn_print_single'))}</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copyRecordJson('${esc(r.id)}')">${esc(T('btn_copy_json'))}</button>
+            </div>
+            <details style="margin-top:10px;">
+                <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--eu-blue);">${esc(T('lbl_raw_json'))}</summary>
+                <pre class="reader-raw">${esc(JSON.stringify(r.raw || r, null, 2))}</pre>
+            </details>
+        </div>`;
+
+    document.getElementById('reader-drawer').classList.add('open');
+}
+
+function closeReader() { document.getElementById('reader-drawer').classList.remove('open'); readerRecordId = null; }
+function copyRecordJson(id) {
+    const r = RECORDS.find(x => x.id === id);
+    if (r && navigator.clipboard?.writeText) navigator.clipboard.writeText(JSON.stringify(r.raw || r, null, 2));
+    showToast('ok', '📋 JSON copied.');
+}
+function printSingleReport() {
+    document.body.classList.add('printing-single');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-single'), 300);
+}
+
+/* ── Hardcoded Read-Only Google Sheets doGet Sync + IndexedDB Offline Cache ── */
+async function pullPublicSheet(manual = false) {
+    const pill = document.getElementById('sync-pill');
+    const usp = new URLSearchParams(window.location.search);
+    const url = usp.get('sheet') || ONLINE_CONFIG.sheetUrl;
+    const key = usp.get('key') || ONLINE_CONFIG.readKey;
+    const isLanFeed = Boolean(ONLINE_CONFIG.lanMode) || url.startsWith('/');
+    if (!isLanFeed && !navigator.onLine) {
+        if (pill) pill.textContent = '🟡 Offline Cache';
+        if (manual) showToast('warn', '🟡 Offline — showing cached snapshot.');
+        return false;
+    }
+    const sep = url.includes('?') ? '&' : '?';
+    const fetchUrl = `${url}${sep}key=${encodeURIComponent(key)}`;
+    if (pill) pill.textContent = '⏳ Syncing...';
+
+    try {
+        const res = await fetch(fetchUrl, { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.ok === false) throw new Error(data.error || 'Unauthorized');
+
+        const incoming = Array.isArray(data.records) ? data.records : [];
+        const fresh = [];
+        const seen = new Set();
+        for (const obj of incoming) {
+            const norm = normalizeRecord(obj);
+            if (!norm || seen.has(norm.id)) continue;
+            seen.add(norm.id);
+            fresh.push(norm);
+        }
+        const firstLoad = RECORDS.length === 0 && fresh.length > 0;
+        RECORDS = fresh;
+        await DashboardDB.put('state', 'online_cache_v1', RECORDS);
+        renderAll(firstLoad);
+
+        lastSyncDate = new Date();
+        updateSyncPillDisplay();
+        if (manual) showToast('ok', `✓ Loaded ${RECORDS.length} live report(s) (${fmtDisplayTime(lastSyncDate.toISOString())}).`);
+        return true;
+    } catch (err) {
+        if (pill) pill.textContent = '⚠️ Sync Error';
+        if (manual) showToast('danger', '⚠️ Feed error: ' + err.message);
+        return false;
+    }
+}
+
+function updateSyncPillDisplay() {
+    const pill = document.getElementById('sync-pill');
+    if (!pill || !lastSyncDate) return;
+    const pad = n => String(n).padStart(2, '0');
+    const isLan = Boolean(ONLINE_CONFIG.lanMode) || String(ONLINE_CONFIG.sheetUrl || '').startsWith('/');
+    const prefix = isLan ? '📡 LAN' : '☁️ Live';
+    if (timeDisplayMode === 'local') {
+        pill.textContent = `${prefix} · ${pad(lastSyncDate.getHours())}:${pad(lastSyncDate.getMinutes())} ${getBrowserTzShort(lastSyncDate)}`;
+    } else {
+        pill.textContent = `${prefix} · ${pad(lastSyncDate.getUTCHours())}:${pad(lastSyncDate.getUTCMinutes())}Z`;
+    }
+}
+
+async function setBasemap(bm) { await mapEngine.applyBasemap(bm); renderAll(false); }
+
+function updateNetworkPill() {
+    const pill = document.getElementById('net-pill');
+    if (!pill) return;
+    if (navigator.onLine) { pill.className = 'net-pill online'; pill.textContent = T('net_online'); }
+    else { pill.className = 'net-pill offline'; pill.textContent = T('net_offline'); }
+}
+
+function changeLanguage(lang) {
+    if (!I18N[lang]) lang = 'de';
+    document.documentElement.lang = lang;
+    try { localStorage.setItem('de_forms_lang', lang); } catch (e) {}
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[lang][k] !== undefined) el.innerHTML = I18N[lang][k];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        if (I18N[lang][k] !== undefined) el.setAttribute('placeholder', I18N[lang][k]);
+    });
+    const sel = document.getElementById('lang-select');
+    if (sel) sel.value = lang;
+    document.title = `${T('app_title')} — ${T('header_badge')}`;
+    updateNetworkPill();
+    updateTimezoneSwitchUi();
+    renderAll(false);
+}
+
+let toastTimeout = null;
+function showToast(type, msg) {
+    const bar = document.getElementById('toast-bar'), txt = document.getElementById('toast-msg');
+    if (!bar || !txt) return;
+    bar.className = `toast-bar visible ${type}`;
+    txt.textContent = msg;
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(hideToast, 6000);
+}
+function hideToast() { document.getElementById('toast-bar')?.classList.remove('visible'); }
+
+document.addEventListener('DOMContentLoaded', async () => {
+    mapEngine = new SlippyMap('map-shell');
+    window.addEventListener('online', () => { updateNetworkPill(); pullPublicSheet(false); });
+    window.addEventListener('offline', updateNetworkPill);
+
+    let initLang = 'de';
+    try {
+        const p = new URLSearchParams(window.location.search).get('lang');
+        const s = localStorage.getItem('de_forms_lang');
+        if (p && I18N[p]) initLang = p;
+        else if (s && I18N[s]) initLang = s;
+        const savedTz = localStorage.getItem('notfunk_tz_mode');
+        if (savedTz === 'local' || savedTz === 'utc') timeDisplayMode = savedTz;
+    } catch (e) {}
+
+    // Load cached snapshot immediately for instant paint & offline resilience
+    const cached = await DashboardDB.get('state', 'online_cache_v1');
+    if (Array.isArray(cached) && cached.length) RECORDS = cached.map(r => normalizeRecord(r)).filter(Boolean);
+
+    activeCategories = new Set(Object.keys(TAB_CATEGORIES[activeTab]));
+    changeLanguage(initLang);
+    updateTimezoneSwitchUi();
+    await mapEngine.initOpenFreeMap();
+    if (RECORDS.length) fitVisibleMarkers();
+    renderAll(false);
+
+    await pullPublicSheet(false);
+    if (ONLINE_CONFIG.autoRefreshSec > 0) {
+        setInterval(() => pullPublicSheet(false), ONLINE_CONFIG.autoRefreshSec * 1000);
+    }
+});
+</script>
+</body>
+</html>
