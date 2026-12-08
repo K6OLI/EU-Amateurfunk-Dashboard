@@ -1488,12 +1488,11 @@ header.eu-header h1 { font-size: 1.25rem; }
 <script>
 /* ============================================================================
    PUBLIC READ-ONLY CONFIGURATION (Safe for Google Sites / GitHub Pages)
-   Contains ONLY the read-only doGet endpoint and READ_KEY.
-   No write logic or write tokens exist anywhere in this file.
+   Contains ONLY the public read-only doGet URL.
+   Zero keys, write logic, or write tokens exist anywhere in this file.
    ============================================================================ */
 const ONLINE_CONFIG = {
     sheetUrl: 'https://script.google.com/macros/s/AKfycbxOsiPbO6oq3iOFPCJ56XGkFpcv_XvcuDA_vmmNjQvqyCbi8fgz8bxM0gm8-Ch1_RtM/exec',
-    readKey:  'AKfycbxOsiPbO6oq3iOFPCJ56XGkFpcv_XvcuDA_vmmNjQvqyCbi8fgz8bxM0gm8-Ch1_RtM',
     autoRefreshSec: 60
 };
 
@@ -3643,7 +3642,7 @@ function buildPopupHtml(group, primary) {
             <h3>${esc(r.callsign)} <span class="badge" style="background:${ci.color}">${esc(ci.label)}</span></h3>
             <div class="pop-meta">${fmtDisplayTime(r.report_time_utc)}${r.transport_mode ? ' · ' + esc(r.transport_mode) : ''}</div>
             <dl class="pop-dl">${incLine}${origLine}${renderSummaryDl(r)}</dl>
-            <button type="button" class="btn btn-primary btn-xs" onclick="openReader('${esc(r.id)}')">${esc(T('btn_read_full'))}</button>
+            <button type="button" class="btn btn-primary btn-xs" data-action="open-reader" data-id="${esc(r.id)}">${esc(T('btn_read_full'))}</button>
         </div>`;
     }).join('');
 }
@@ -3727,8 +3726,8 @@ function renderMapMarkers(visible) {
 function getTableColumns(tab) {
     const en = currentLang() === 'en';
     const tzTag = timeDisplayMode === 'local' ? (en ? 'Local' : 'Lokal') : 'UTC';
-    const actCol = { key: '_act', lbl: en ? 'Read' : 'Lesen', render: r => `<button type="button" class="btn btn-secondary btn-xs" onclick="event.stopPropagation();openReader('${esc(r.id)}')">${esc(T('btn_read'))}</button>` };
-    const timeCol = { key: 'report_time_utc', lbl: en ? `Time (${tzTag})` : `Zeit (${tzTag})`, cls: 'time', render: r => `<span class="triage-dot ${r.triage}"></span>${fmtDisplayTime(r.report_time_utc)}${r.transport_mode ? `<div class="sub">${esc(r.transport_mode)}</div>` : ''}` };
+    const actCol = { key: '_act', lbl: en ? 'Read' : 'Lesen', render: r => `<button type="button" class="btn btn-secondary btn-xs" data-action="open-reader" data-id="${esc(r.id)}">${esc(T('btn_read'))}</button>` };
+    const timeCol = { key: 'report_time_utc', lbl: en ? `Time (${tzTag})` : `Zeit (${tzTag})`, cls: 'time', render: r => `<span class="triage-dot ${esc(r.triage)}"></span>${fmtDisplayTime(r.report_time_utc)}${r.transport_mode ? `<div class="sub">${esc(r.transport_mode)}</div>` : ''}` };
     const csCol = { key: 'callsign', lbl: en ? 'Callsign' : 'Rufzeichen', cls: 'cs', render: r => `${esc(r.callsign)}${r.incident_name ? `<div class="sub">🏷 ${esc(r.incident_name)}</div>` : ''}${r.originator_name ? `<div class="sub">👤 ${esc(r.originator_name)}</div>` : ''}${r.grid_locator ? `<div class="sub">${esc(r.grid_locator)}</div>` : ''}${r.latitude === null ? `<div class="coord-warn">📍 ${esc(T('lbl_no_coords'))}</div>` : ''}` };
 
     if (tab === 'overview') return [
@@ -3841,7 +3840,7 @@ function renderTable(visible) {
     tbody.innerHTML = visible.map(r => {
         const hlCls = selectedId === r.id ? ' hl primary' : '';
         const unreadCls = r.triage === 'unread' ? ' unread-row' : '';
-        return `<tr data-id="${esc(r.id)}" class="${hlCls}${unreadCls}" onclick="onRowClick('${esc(r.id)}')">
+        return `<tr data-id="${esc(r.id)}" class="${hlCls}${unreadCls}">
             ${cols.map(c => `<td class="${c.cls || ''}">${c.render(r)}</td>`).join('')}
         </tr>`;
     }).join('');
@@ -4075,7 +4074,7 @@ function openReader(id) {
         <div class="modal-section no-print">
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-gold btn-sm" onclick="printSingleReport()">${esc(T('btn_print_single'))}</button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="copyRecordJson('${esc(r.id)}')">${esc(T('btn_copy_json'))}</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="copy-json" data-id="${esc(r.id)}">${esc(T('btn_copy_json'))}</button>
             </div>
             <details style="margin-top:10px;">
                 <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--eu-blue);">${esc(T('lbl_raw_json'))}</summary>
@@ -4101,24 +4100,20 @@ function printSingleReport() {
 /* ── Hardcoded Read-Only Google Sheets doGet Sync + IndexedDB Offline Cache ── */
 async function pullPublicSheet(manual = false) {
     const pill = document.getElementById('sync-pill');
-    const usp = new URLSearchParams(window.location.search);
-    const url = usp.get('sheet') || ONLINE_CONFIG.sheetUrl;
-    const key = usp.get('key') || ONLINE_CONFIG.readKey;
+    const url = ONLINE_CONFIG.sheetUrl;
     const isLanFeed = Boolean(ONLINE_CONFIG.lanMode) || url.startsWith('/');
     if (!isLanFeed && !navigator.onLine) {
         if (pill) pill.textContent = '🟡 Offline Cache';
         if (manual) showToast('warn', '🟡 Offline — showing cached snapshot.');
         return false;
     }
-    const sep = url.includes('?') ? '&' : '?';
-    const fetchUrl = `${url}${sep}key=${encodeURIComponent(key)}`;
     if (pill) pill.textContent = '⏳ Syncing...';
 
     try {
-        const res = await fetch(fetchUrl, { method: 'GET' });
+        const res = await fetch(url, { method: 'GET' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (data.ok === false) throw new Error(data.error || 'Unauthorized');
+        if (data.ok === false) throw new Error(data.error || 'Feed error');
 
         const incoming = Array.isArray(data.records) ? data.records : [];
         const fresh = [];
@@ -4200,6 +4195,21 @@ function hideToast() { document.getElementById('toast-bar')?.classList.remove('v
 
 document.addEventListener('DOMContentLoaded', async () => {
     mapEngine = new SlippyMap('map-shell');
+    document.getElementById('table-body')?.addEventListener('click', e => {
+        if (e.target.closest('a')) return;
+        const btn = e.target.closest('[data-action="open-reader"]');
+        if (btn) { e.stopPropagation(); openReader(btn.dataset.id); return; }
+        const tr = e.target.closest('tr[data-id]');
+        if (tr) onRowClick(tr.dataset.id);
+    });
+    document.getElementById('map-popup')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action="open-reader"]');
+        if (btn) { e.stopPropagation(); openReader(btn.dataset.id); }
+    });
+    document.getElementById('reader-content')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action="copy-json"]');
+        if (btn) copyRecordJson(btn.dataset.id);
+    });
     window.addEventListener('online', () => { updateNetworkPill(); pullPublicSheet(false); });
     window.addEventListener('offline', updateNetworkPill);
 
