@@ -1558,8 +1558,6 @@ const I18N = {
         btn_read: '👁 Lesen',
         btn_read_full: '📄 Vollständig lesen',
         btn_print_single: '🖨 Meldung drucken',
-        btn_copy_json: '📋 JSON kopieren',
-        lbl_raw_json: 'Original-JSON anzeigen',
         lbl_no_coords: 'Keine gültigen Koordinaten',
         empty_title: 'Derzeit keine Meldungen in diesem Tab vorhanden.',
         empty_desc: 'Die Daten werden automatisch alle 60 Sekunden aus dem Google Sheet geladen.',
@@ -1661,8 +1659,6 @@ const I18N = {
         btn_read: '👁 Read',
         btn_read_full: '📄 Read Full Report',
         btn_print_single: '🖨 Print Report',
-        btn_copy_json: '📋 Copy JSON',
-        lbl_raw_json: 'Show Raw JSON',
         lbl_no_coords: 'No valid coordinates',
         empty_title: 'No reports currently available in this tab.',
         empty_desc: 'Data refreshes automatically from Google Sheets every 60 seconds.',
@@ -2079,7 +2075,7 @@ class SlippyMap {
                 if (this.attribEl) this.attribEl.textContent = `${curBm.attrib} · Z${this.mlMap.getZoom().toFixed(1)}`;
             });
             this.mlMap.on('click', e => {
-                if (!e.originalEvent?.target?.closest('.pin-wrap')) {
+                if (!e.originalEvent?.target?.closest('.pin-wrap, .maplibregl-popup')) {
                     this.closePopup();
                     if (typeof selectRecord === 'function') selectRecord(null);
                 }
@@ -2882,6 +2878,7 @@ const kritisFilter = { power: new Set(), telecom: new Set(), water: new Set(), r
 let kritisLogic = 'and';              // 'and' | 'or'
 let lagemeldungColorMode = 'hazard';  // 'hazard' | 'kritis'
 let activeKritisPreset = '';
+let kpiFilter = ''; // '' or tab-specific KPI filter key
 let sortState = { key: 'report_time_utc', dir: 'desc' };
 let mapEngine = null;
 let watchDirHandle = null;
@@ -3368,7 +3365,7 @@ function toggleKpiKritisFilter(kind) {
     KRITIS_DOMAINS.forEach(d => kritisFilter[d.key].clear());
     kritisLogic = 'and';
     if (!isExactMatch) targetStates.forEach(s => kritisFilter[kind].add(s));
-    renderAll(false);
+    renderAll(true);
 }
 
 function renderKritisFilterBar(tabRecs) {
@@ -3437,12 +3434,89 @@ function buildHaystack(r) {
             extra, JSON.stringify(r.data)].join(' ').toLowerCase();
 }
 
+function passesKpiFilter(r, tabRecs, latestByCallsign) {
+    if (!kpiFilter) return true;
+    switch (kpiFilter) {
+        case 'ov_stations':
+            return latestByCallsign?.get(r.callsign)?.id === r.id;
+        case 'ov_unread':
+            return r.triage === 'unread';
+        case 'ov_kritis_out':
+            return r.tab === 'lagemeldung' && ['power','telecom','water','roads'].some(k => r.data[k] === 'out');
+        case 'vf_blitz':
+            return r.data.priority === 'blitz';
+        case 'vf_sofort':
+            return r.data.priority === 'sofort';
+        case 'vf_unack':
+            return !r.data.confirmed;
+        case 'wx_sev':
+            return r.data.damage_severity === 'severe' || r.data.damage_severity === 'moderate';
+        case 'wx_temp':
+            return Number.isFinite(r.data.temperature_c);
+        case 'wx_max_wind': {
+            const winds = tabRecs.map(x => x.data.wind_speed_kmh).filter(v => Number.isFinite(v));
+            const maxW = winds.length ? Math.max(...winds) : null;
+            return maxW !== null && r.data.wind_speed_kmh === maxW;
+        }
+        case 'ems_max': {
+            const maxE = tabRecs.length ? Math.max(...tabRecs.map(x => x.data.ems98_numeric || 1)) : 0;
+            return maxE > 0 && (r.data.ems98_numeric || 1) === maxE;
+        }
+        case 'ems_dmg':
+            return (r.data.ems98_numeric || 1) >= 6;
+        case 'ems_dg':
+            return (r.data.damage_grade || 0) > 0;
+        case 'st_qrv':
+            return r.data.readiness === 'qrv';
+        case 'st_auto':
+            return Number.isFinite(r.data.autonomy_hours) && r.data.autonomy_hours > 0;
+        case 'st_bos':
+            return (r.data.organizations || []).some(o => BOS_ORG_CODES.has(normalizeStationOrg(o))) && r.data.liaison_mode !== 'none';
+        case 'bbk_hi':
+            return (r.data.score_percent || 0) >= 90;
+        case 'bbk_lo':
+            return (r.data.score_percent || 0) < 50;
+        default:
+            return true;
+    }
+}
+
+function onKpiCardClick(filterKey) {
+    if (!filterKey) return;
+    mapEngine?.closePopup();
+    activeCategories = new Set(Object.keys(TAB_CATEGORIES[activeTab] || {}));
+    triageFilter = 'all';
+    document.querySelectorAll('.triage-chip').forEach(b => b.classList.toggle('active', b.dataset.triage === 'all'));
+    if (filterKey.startsWith('kritis:')) {
+        toggleKpiKritisFilter(filterKey.slice(7));
+        return;
+    }
+    if (filterKey === 'all') {
+        kpiFilter = '';
+        renderAll(true);
+        return;
+    }
+    kpiFilter = (kpiFilter === filterKey) ? '' : filterKey;
+    renderAll(true);
+}
+
 function getVisibleRecords() {
     const base = getTabRecords(activeTab);
+    let latestByCallsign = null;
+    if (activeTab === 'overview' && kpiFilter === 'ov_stations') {
+        latestByCallsign = new Map();
+        for (const r of base) {
+            const ts = Date.parse(r.report_time_utc || r.sent_time_utc || r.originator_time_local || '') || 0;
+            const prev = latestByCallsign.get(r.callsign);
+            const prevTs = prev ? (Date.parse(prev.report_time_utc || prev.sent_time_utc || prev.originator_time_local || '') || 0) : -Infinity;
+            if (!prev || ts >= prevTs) latestByCallsign.set(r.callsign, r);
+        }
+    }
     return base.filter(r => {
         const cat = getRecordCategory(r, activeTab);
         if (!activeCategories.has(cat)) return false;
         if (activeTab === 'lagemeldung' && !passesKritisFilter(r)) return false;
+        if (kpiFilter && !passesKpiFilter(r, base, latestByCallsign)) return false;
         if (triageFilter === 'unread' && r.triage !== 'unread') return false;
         if (triageFilter === 'reviewed' && r.triage === 'unread') return false;
         if (searchQuery && !buildHaystack(r).includes(searchQuery)) return false;
@@ -3477,6 +3551,7 @@ function renderTabs() {
 function switchTab(tab) {
     activeTab = tab;
     selectedId = null;
+    kpiFilter = '';
     mapEngine.closePopup();
     activeCategories = new Set(Object.keys(TAB_CATEGORIES[activeTab] || {}));
     renderAll(true);
@@ -3484,6 +3559,9 @@ function switchTab(tab) {
 
 function renderKPIs(recs) {
     const strip = document.getElementById('kpi-strip');
+    const en = currentLang() === 'en';
+    const hintFilter = en ? 'Click to filter map and table' : 'Klicken zum Filtern von Karte & Tabelle';
+    const hintAll = en ? 'Click to show all reports in this tab' : 'Klicken, um alle Meldungen in diesem Tab anzuzeigen';
     const stations = new Set(recs.map(r => r.callsign)).size;
     const unread = recs.filter(r => r.triage === 'unread').length;
     let cards = [];
@@ -3491,10 +3569,10 @@ function renderKPIs(recs) {
     if (activeTab === 'overview') {
         const kritisOut = recs.filter(r => r.tab === 'lagemeldung' && ['power','telecom','water','roads'].some(k => r.data[k] === 'out')).length;
         cards = [
-            { lbl: T('kpi_total'), val: recs.length, cls: '' },
-            { lbl: T('kpi_stations'), val: stations, cls: '' },
-            { lbl: T('kpi_unread'), val: unread, cls: unread ? 'kpi-gold' : 'kpi-ok' },
-            { lbl: T('kpi_kritis_out'), val: kritisOut, cls: kritisOut ? 'kpi-danger' : 'kpi-ok' }
+            { lbl: T('kpi_total'), val: recs.length, cls: '', filter: 'all', active: !kpiFilter && !hasActiveKritisFilter(), title: hintAll },
+            { lbl: T('kpi_stations'), val: stations, cls: '', filter: 'ov_stations', active: kpiFilter === 'ov_stations', title: hintFilter },
+            { lbl: T('kpi_unread'), val: unread, cls: unread ? 'kpi-gold' : 'kpi-ok', filter: 'ov_unread', active: kpiFilter === 'ov_unread', title: hintFilter },
+            { lbl: T('kpi_kritis_out'), val: kritisOut, cls: kritisOut ? 'kpi-danger' : 'kpi-ok', filter: 'ov_kritis_out', active: kpiFilter === 'ov_kritis_out', title: hintFilter }
         ];
     } else if (activeTab === 'lagemeldung') {
         const pOut = recs.filter(r => r.data.power === 'out').length;
@@ -3505,65 +3583,72 @@ function renderKPIs(recs) {
             ? (kritisFilter[d.key].size === states.length && states.every(s => kritisFilter[d.key].has(s)))
             : kritisFilter[d.key].size === 0);
         cards = [
-            { lbl: T('kpi_total'), val: recs.length, cls: 'kpi-clickable', onclick: "toggleKpiKritisFilter('all')" },
-            { lbl: T('kpi_power_out'), val: pOut, cls: `${pOut ? 'kpi-danger' : 'kpi-ok'} kpi-clickable${isOnly('power', ['out']) ? ' kpi-active-filter' : ''}`, onclick: "toggleKpiKritisFilter('power')" },
-            { lbl: T('kpi_telecom_issue'), val: tIss, cls: `${tIss ? 'kpi-warn' : 'kpi-ok'} kpi-clickable${isOnly('telecom', ['out', 'degraded']) ? ' kpi-active-filter' : ''}`, onclick: "toggleKpiKritisFilter('telecom')" },
-            { lbl: T('kpi_water_out'), val: wOut, cls: `${wOut ? 'kpi-danger' : 'kpi-ok'} kpi-clickable${isOnly('water', ['out']) ? ' kpi-active-filter' : ''}`, onclick: "toggleKpiKritisFilter('water')" },
-            { lbl: T('kpi_roads_out'), val: rOut, cls: `${rOut ? 'kpi-warn' : 'kpi-ok'} kpi-clickable${isOnly('roads', ['out']) ? ' kpi-active-filter' : ''}`, onclick: "toggleKpiKritisFilter('roads')" }
+            { lbl: T('kpi_total'), val: recs.length, cls: '', filter: 'kritis:all', active: !hasActiveKritisFilter(), title: hintAll },
+            { lbl: T('kpi_power_out'), val: pOut, cls: pOut ? 'kpi-danger' : 'kpi-ok', filter: 'kritis:power', active: isOnly('power', ['out']), title: hintFilter },
+            { lbl: T('kpi_telecom_issue'), val: tIss, cls: tIss ? 'kpi-warn' : 'kpi-ok', filter: 'kritis:telecom', active: isOnly('telecom', ['out', 'degraded']), title: hintFilter },
+            { lbl: T('kpi_water_out'), val: wOut, cls: wOut ? 'kpi-danger' : 'kpi-ok', filter: 'kritis:water', active: isOnly('water', ['out']), title: hintFilter },
+            { lbl: T('kpi_roads_out'), val: rOut, cls: rOut ? 'kpi-warn' : 'kpi-ok', filter: 'kritis:roads', active: isOnly('roads', ['out']), title: hintFilter }
         ];
     } else if (activeTab === 'vierfach') {
         const fl = recs.filter(r => r.data.priority === 'blitz').length;
         const ur = recs.filter(r => r.data.priority === 'sofort').length;
         const un = recs.filter(r => !r.data.confirmed).length;
         cards = [
-            { lbl: T('kpi_total'), val: recs.length, cls: '' },
-            { lbl: T('kpi_flash'), val: fl, cls: fl ? 'kpi-danger' : '' },
-            { lbl: T('kpi_urgent'), val: ur, cls: ur ? 'kpi-warn' : '' },
-            { lbl: T('kpi_unack'), val: un, cls: un ? 'kpi-gold' : 'kpi-ok' }
+            { lbl: T('kpi_total'), val: recs.length, cls: '', filter: 'all', active: !kpiFilter, title: hintAll },
+            { lbl: T('kpi_flash'), val: fl, cls: fl ? 'kpi-danger' : '', filter: 'vf_blitz', active: kpiFilter === 'vf_blitz', title: hintFilter },
+            { lbl: T('kpi_urgent'), val: ur, cls: ur ? 'kpi-warn' : '', filter: 'vf_sofort', active: kpiFilter === 'vf_sofort', title: hintFilter },
+            { lbl: T('kpi_unack'), val: un, cls: un ? 'kpi-gold' : 'kpi-ok', filter: 'vf_unack', active: kpiFilter === 'vf_unack', title: hintFilter }
         ];
     } else if (activeTab === 'wetter') {
         const sev = recs.filter(r => r.data.damage_severity === 'severe' || r.data.damage_severity === 'moderate').length;
         const temps = recs.map(r => r.data.temperature_c).filter(v => Number.isFinite(v));
         const winds = recs.map(r => r.data.wind_speed_kmh).filter(v => Number.isFinite(v));
         cards = [
-            { lbl: T('kpi_total'), val: recs.length, cls: '' },
-            { lbl: T('kpi_wx_sev'), val: sev, cls: sev ? 'kpi-danger' : 'kpi-ok' },
-            { lbl: T('kpi_wx_temp'), val: temps.length ? (temps.reduce((a,b)=>a+b,0)/temps.length).toFixed(1) + ' °C' : '—', cls: '' },
-            { lbl: T('kpi_wx_wind'), val: winds.length ? Math.max(...winds) + ' km/h' : '—', cls: '' }
+            { lbl: T('kpi_total'), val: recs.length, cls: '', filter: 'all', active: !kpiFilter, title: hintAll },
+            { lbl: T('kpi_wx_sev'), val: sev, cls: sev ? 'kpi-danger' : 'kpi-ok', filter: 'wx_sev', active: kpiFilter === 'wx_sev', title: hintFilter },
+            { lbl: T('kpi_wx_temp'), val: temps.length ? (temps.reduce((a,b)=>a+b,0)/temps.length).toFixed(1) + ' °C' : '—', cls: '', filter: 'wx_temp', active: kpiFilter === 'wx_temp', title: hintFilter },
+            { lbl: T('kpi_wx_wind'), val: winds.length ? Math.max(...winds) + ' km/h' : '—', cls: '', filter: 'wx_max_wind', active: kpiFilter === 'wx_max_wind', title: hintFilter }
         ];
     } else if (activeTab === 'ems98') {
         const maxE = recs.length ? Math.max(...recs.map(r => r.data.ems98_numeric || 1)) : 0;
         const dmg = recs.filter(r => (r.data.ems98_numeric || 1) >= 6).length;
         const avgD = recs.length ? (recs.reduce((a,r)=>a+(r.data.damage_grade||0),0)/recs.length).toFixed(1) : '—';
         cards = [
-            { lbl: T('kpi_total'), val: recs.length, cls: '' },
-            { lbl: T('kpi_ems_max'), val: maxE ? `EMS ${maxE}` : '—', cls: maxE >= 6 ? 'kpi-danger' : '' },
-            { lbl: T('kpi_ems_dmg'), val: dmg, cls: dmg ? 'kpi-warn' : 'kpi-ok' },
-            { lbl: T('kpi_ems_dg'), val: avgD, cls: '' }
+            { lbl: T('kpi_total'), val: recs.length, cls: '', filter: 'all', active: !kpiFilter, title: hintAll },
+            { lbl: T('kpi_ems_max'), val: maxE ? `EMS ${maxE}` : '—', cls: maxE >= 6 ? 'kpi-danger' : '', filter: 'ems_max', active: kpiFilter === 'ems_max', title: hintFilter },
+            { lbl: T('kpi_ems_dmg'), val: dmg, cls: dmg ? 'kpi-warn' : 'kpi-ok', filter: 'ems_dmg', active: kpiFilter === 'ems_dmg', title: hintFilter },
+            { lbl: T('kpi_ems_dg'), val: avgD, cls: '', filter: 'ems_dg', active: kpiFilter === 'ems_dg', title: hintFilter }
         ];
     } else if (activeTab === 'station') {
         const qrv = recs.filter(r => r.data.readiness === 'qrv').length;
         const autos = recs.map(r => r.data.autonomy_hours).filter(v => Number.isFinite(v));
         const bos = recs.filter(r => (r.data.organizations || []).some(o => BOS_ORG_CODES.has(normalizeStationOrg(o))) && r.data.liaison_mode !== 'none').length;
         cards = [
-            { lbl: T('kpi_total'), val: recs.length, cls: '' },
-            { lbl: T('kpi_st_qrv'), val: qrv, cls: 'kpi-ok' },
-            { lbl: T('kpi_st_auto'), val: autos.length ? Math.round(autos.reduce((a,b)=>a+b,0)/autos.length) + ' h' : '—', cls: '' },
-            { lbl: T('kpi_st_bos'), val: bos, cls: 'kpi-gold' }
+            { lbl: T('kpi_total'), val: recs.length, cls: '', filter: 'all', active: !kpiFilter, title: hintAll },
+            { lbl: T('kpi_st_qrv'), val: qrv, cls: 'kpi-ok', filter: 'st_qrv', active: kpiFilter === 'st_qrv', title: hintFilter },
+            { lbl: T('kpi_st_auto'), val: autos.length ? Math.round(autos.reduce((a,b)=>a+b,0)/autos.length) + ' h' : '—', cls: '', filter: 'st_auto', active: kpiFilter === 'st_auto', title: hintFilter },
+            { lbl: T('kpi_st_bos'), val: bos, cls: 'kpi-gold', filter: 'st_bos', active: kpiFilter === 'st_bos', title: hintFilter }
         ];
     } else if (activeTab === 'bbk') {
         const avg = recs.length ? Math.round(recs.reduce((a,r)=>a+(r.data.score_percent||0),0)/recs.length) + '%' : '—';
         const hi = recs.filter(r => (r.data.score_percent||0) >= 90).length;
         const lo = recs.filter(r => (r.data.score_percent||0) < 50).length;
         cards = [
-            { lbl: T('kpi_total'), val: recs.length, cls: '' },
+            { lbl: T('kpi_total'), val: recs.length, cls: '', filter: 'all', active: !kpiFilter, title: hintAll },
             { lbl: T('kpi_bbk_avg'), val: avg, cls: '' },
-            { lbl: T('kpi_bbk_hi'), val: hi, cls: 'kpi-ok' },
-            { lbl: T('kpi_bbk_lo'), val: lo, cls: lo ? 'kpi-warn' : 'kpi-ok' }
+            { lbl: T('kpi_bbk_hi'), val: hi, cls: 'kpi-ok', filter: 'bbk_hi', active: kpiFilter === 'bbk_hi', title: hintFilter },
+            { lbl: T('kpi_bbk_lo'), val: lo, cls: lo ? 'kpi-warn' : 'kpi-ok', filter: 'bbk_lo', active: kpiFilter === 'bbk_lo', title: hintFilter }
         ];
     }
 
-    strip.innerHTML = cards.map(c => `<div class="kpi-card ${c.cls}"${c.onclick ? ` onclick="${c.onclick}"` : ''}><div class="kpi-label">${esc(c.lbl)}</div><div class="kpi-val">${esc(c.val)}</div></div>`).join('');
+    strip.innerHTML = cards.map(c => {
+        const clickable = Boolean(c.filter);
+        const activeCls = c.active ? ' kpi-active-filter' : '';
+        const attrs = clickable
+            ? ` data-kpi-filter="${esc(c.filter)}" role="button" tabindex="0" aria-pressed="${c.active ? 'true' : 'false'}" title="${esc(c.title || '')}"`
+            : '';
+        return `<div class="kpi-card ${c.cls}${clickable ? ' kpi-clickable' : ''}${activeCls}"${attrs}><div class="kpi-label">${esc(c.lbl)}</div><div class="kpi-val">${esc(c.val)}</div></div>`;
+    }).join('');
 }
 
 function renderLegend(tabRecs) {
@@ -3626,6 +3711,7 @@ function resetFiltersAndFit() {
     clearSearch();
     setTriageFilter('all');
     resetKritisFilter(false);
+    kpiFilter = '';
     incidentFilter = 'all';
     eventIdFilter = 'all';
     timeFilter = 'all';
@@ -4081,23 +4167,13 @@ function openReader(id) {
         <div class="modal-section no-print">
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-gold btn-sm" onclick="printSingleReport()">${esc(T('btn_print_single'))}</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-action="copy-json" data-id="${esc(r.id)}">${esc(T('btn_copy_json'))}</button>
             </div>
-            <details style="margin-top:10px;">
-                <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--eu-blue);">${esc(T('lbl_raw_json'))}</summary>
-                <pre class="reader-raw">${esc(JSON.stringify(r.raw || r, null, 2))}</pre>
-            </details>
         </div>`;
 
     document.getElementById('reader-drawer').classList.add('open');
 }
 
 function closeReader() { document.getElementById('reader-drawer').classList.remove('open'); readerRecordId = null; }
-function copyRecordJson(id) {
-    const r = RECORDS.find(x => x.id === id);
-    if (r && navigator.clipboard?.writeText) navigator.clipboard.writeText(JSON.stringify(r.raw || r, null, 2));
-    showToast('ok', '📋 JSON copied.');
-}
 function printSingleReport() {
     document.body.classList.add('printing-single');
     window.print();
@@ -4209,13 +4285,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         const tr = e.target.closest('tr[data-id]');
         if (tr) onRowClick(tr.dataset.id);
     });
-    document.getElementById('map-popup')?.addEventListener('click', e => {
+    document.getElementById('map-shell')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-action="open-reader"]');
         if (btn) { e.stopPropagation(); openReader(btn.dataset.id); }
+    }, true);
+    document.getElementById('kpi-strip')?.addEventListener('click', e => {
+        const card = e.target.closest('[data-kpi-filter]');
+        if (card) onKpiCardClick(card.dataset.kpiFilter);
     });
-    document.getElementById('reader-content')?.addEventListener('click', e => {
-        const btn = e.target.closest('[data-action="copy-json"]');
-        if (btn) copyRecordJson(btn.dataset.id);
+    document.getElementById('kpi-strip')?.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest('[data-kpi-filter]');
+        if (card) { e.preventDefault(); onKpiCardClick(card.dataset.kpiFilter); }
     });
     window.addEventListener('online', () => { updateNetworkPill(); pullPublicSheet(false); });
     window.addEventListener('offline', updateNetworkPill);
