@@ -1463,7 +1463,7 @@ header.eu-header h1 { font-size: 1.25rem; }
 <footer class="dashboard-footer">
     <div>
         <strong data-i18n="ft_ver_lbl">Version:</strong> <code>v3</code> &nbsp;|&nbsp;
-        <strong data-i18n="ft_upd_lbl">Stand:</strong> 2026-12-08 &nbsp;|&nbsp;
+        <strong data-i18n="ft_upd_lbl">Stand:</strong> 2026-12-22 &nbsp;|&nbsp;
         <strong>Design System:</strong> <code>laxnortheast-eu-design-01</code> &nbsp;|&nbsp;
         <span>Read-Only Online Viewer · OpenFreeMap · Google Sheets Live Feed</span>
     </div>
@@ -1589,7 +1589,6 @@ const I18N = {
         sec_originator_reader: 'Ersteller / Ausgefüllt von (Ortszeit)',
         sec_operator_reader: 'Funkamateur & Standort (UTC)',
         lbl_orig_name: 'Ausgefüllt von',
-        lbl_orig_phone: 'Direkte Telefonnr.',
         lbl_orig_local_time: 'Erfasst (Ortszeit)',
         lbl_radio_utc: 'Funkzeit (UTC)',
         lbl_sent_utc: 'Gesendet (UTC)',
@@ -1693,7 +1692,6 @@ const I18N = {
         sec_originator_reader: 'Form Completed By / Originator (Local Time)',
         sec_operator_reader: 'Amateur Radio Operator & Position (UTC)',
         lbl_orig_name: 'Completed By',
-        lbl_orig_phone: 'Direct Phone',
         lbl_orig_local_time: 'Form Entry (Local)',
         lbl_radio_utc: 'Radio Time (UTC)',
         lbl_sent_utc: 'Sent Time (UTC)',
@@ -2651,6 +2649,17 @@ function stableId(tab, cs, ts, extra) {
     return tab.slice(0, 3).toUpperCase() + '-' + (h >>> 0).toString(36).toUpperCase();
 }
 
+function stripPhoneFields(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    if (Array.isArray(obj)) return obj.map(stripPhoneFields);
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) {
+        if (k === 'originator_phone' || k === 'phone') continue;
+        out[k] = stripPhoneFields(v);
+    }
+    return out;
+}
+
 function normalizeRecord(rawObj, meta = {}) {
     // Handle previously saved normalized dashboard records (verify strict project membership & backfill originator)
     if (rawObj && rawObj._dashboardRecord && rawObj.tab && rawObj.id) {
@@ -2658,7 +2667,8 @@ function normalizeRecord(rawObj, meta = {}) {
         if (rawObj.raw && !detectTabType(rawObj.raw)) return null;
         const orig0 = rawObj.raw?.originator || {};
         if (rawObj.originator_name === undefined) rawObj.originator_name = orig0.name || '';
-        if (rawObj.originator_phone === undefined) rawObj.originator_phone = orig0.phone || '';
+        delete rawObj.originator_phone;
+        if (rawObj.raw) rawObj.raw = stripPhoneFields(rawObj.raw);
         if (rawObj.originator_time_local === undefined) rawObj.originator_time_local = orig0.timestamp_local || '';
         if (rawObj.originator_tz_offset === undefined) rawObj.originator_tz_offset = orig0.timezone_offset || '';
         if (rawObj.originator_tz_name === undefined) rawObj.originator_tz_name = orig0.timezone_name || '';
@@ -2713,7 +2723,6 @@ function normalizeRecord(rawObj, meta = {}) {
         report_time_utc: reportTime,
         sent_time_utc: sentTime,
         originator_name: orig.name || rawObj.originator_name || '',
-        originator_phone: orig.phone || rawObj.originator_phone || '',
         originator_time_local: orig.timestamp_local || rawObj.originator_time_local || '',
         originator_tz_offset: orig.timezone_offset || rawObj.originator_tz_offset || '',
         originator_tz_name: orig.timezone_name || rawObj.originator_tz_name || '',
@@ -2726,7 +2735,7 @@ function normalizeRecord(rawObj, meta = {}) {
         triage: rawObj.triage || 'unread',
         op_note: rawObj.op_note || rawObj.notes || '',
         data: {},
-        raw: rawObj
+        raw: stripPhoneFields(rawObj)
     };
 
     if (tab === 'lagemeldung') {
@@ -3423,7 +3432,7 @@ function getTabRecords(tab = activeTab) {
 
 function buildHaystack(r) {
     const extra = r.tab === 'station' ? formatStationOrgs(r.data.organizations).join(' ') : '';
-    return [r.callsign, r.operator_name, r.incident_name, r.originator_name, r.originator_phone, r.originator_time_local,
+    return [r.callsign, r.operator_name, r.incident_name, r.originator_name, r.originator_time_local,
             r.location, r.grid_locator, r.subject, r.transport_mode, r.op_note,
             extra, JSON.stringify(r.data)].join(' ').toLowerCase();
 }
@@ -3635,8 +3644,8 @@ function buildPopupHtml(group, primary) {
         const incLine = r.incident_name
             ? `<dt>${esc(T('lbl_incident_short'))}</dt><dd><strong>${esc(r.incident_name)}</strong></dd>`
             : '';
-        const origLine = (r.originator_name || r.originator_phone)
-            ? `<dt>${esc(T('lbl_orig_name'))}</dt><dd>${esc(r.originator_name || '—')}${r.originator_phone ? ` · <a href="tel:${esc(r.originator_phone)}">${esc(r.originator_phone)}</a>` : ''}</dd>`
+        const origLine = r.originator_name
+            ? `<dt>${esc(T('lbl_orig_name'))}</dt><dd>${esc(r.originator_name)}</dd>`
             : '';
         return `<div class="pop-rep">
             <h3>${esc(r.callsign)} <span class="badge" style="background:${ci.color}">${esc(ci.label)}</span></h3>
@@ -3963,7 +3972,6 @@ function flattenRecordForCsv(r) {
         tab: r.tab,
         message_id: r.message_id,
         originator_name: r.originator_name || '',
-        originator_phone: r.originator_phone || '',
         originator_time_local: r.originator_time_local || '',
         report_time_utc: r.report_time_utc,
         sent_time_utc: r.sent_time_utc,
@@ -4035,13 +4043,12 @@ function openReader(id) {
     }).join('');
 
     const qc = computeTimeQualityCheck(r.originator_time_local, r.report_time_utc);
-    const hasOriginator = !!(r.originator_name || r.originator_phone || r.originator_time_local);
+    const hasOriginator = !!(r.originator_name || r.originator_time_local);
     const originatorHtml = hasOriginator ? `
         <div class="modal-section" style="border-left:4px solid var(--eu-gold);">
             <h4>${esc(T('sec_originator_reader'))}</h4>
             <dl class="reader-grid">
                 <dt>${esc(T('lbl_orig_name'))}</dt><dd><strong>${esc(r.originator_name || '—')}</strong></dd>
-                <dt>${esc(T('lbl_orig_phone'))}</dt><dd>${r.originator_phone ? `<a href="tel:${esc(r.originator_phone)}">${esc(r.originator_phone)}</a>` : '—'}</dd>
                 <dt>${esc(T('lbl_orig_local_time'))}</dt><dd>${fmtOriginatorLocal(r.originator_time_local, r.originator_tz_offset)}${r.originator_tz_name ? ` <span class="sub">[${esc(r.originator_tz_name)}]</span>` : ''}</dd>
             </dl>
             ${qc ? `<div class="time-qc-badge ${qc.ok ? 'ok' : 'warn'}">${esc(qc.ok ? T('qc_time_ok') : T('qc_time_warn'))} · Δ ${esc(qc.fmtDiff)}</div>` : ''}
@@ -4225,7 +4232,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Load cached snapshot immediately for instant paint & offline resilience
     const cached = await DashboardDB.get('state', 'online_cache_v1');
-    if (Array.isArray(cached) && cached.length) RECORDS = cached.map(r => normalizeRecord(r)).filter(Boolean);
+    if (Array.isArray(cached) && cached.length) {
+        RECORDS = cached.map(r => normalizeRecord(r)).filter(Boolean);
+        DashboardDB.put('state', 'online_cache_v1', RECORDS).catch(() => {});
+    }
 
     activeCategories = new Set(Object.keys(TAB_CATEGORIES[activeTab]));
     changeLanguage(initLang);
